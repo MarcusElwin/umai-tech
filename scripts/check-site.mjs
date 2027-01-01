@@ -17,7 +17,20 @@ const archive = read('blog/index.html');
 assert(posts.length > 0);
 assert(!archive.includes('/api/views') && !archive.includes('views-count'), 'Archive must not count article visits');
 assert(archive.includes('id="topic"') && archive.includes('id="searchInput"'));
-assert(read('index.html').includes('All ' + posts.length + ' articles'));
+const home = read('index.html');
+assert(home.includes('All ' + posts.length + ' articles'));
+assert(home.includes('うまい') && home.includes('href="/products"'));
+
+// Each public source has a matching star link, including repositories with zero stars.
+const projects = read('projects/index.html');
+const repos = [...projects.matchAll(/href="(https:\/\/github\.com\/[\w.-]+\/[\w.-]+)"/g)].map(m => m[1]);
+assert(repos.length > 0);
+for (const repo of repos) assert(projects.includes(`href="${repo}/stargazers"`), repo);
+for (const page of [home, projects]) {
+  assert(!page.includes('api.github.com'), 'Fetch GitHub counts only at build time');
+  const stars = [...page.matchAll(/href="(https:\/\/github\.com\/[^"]+)\/stargazers"/g)];
+  assert(stars.length > 0 && stars.every(([, repo]) => repos.includes(repo)));
+}
 
 for (const url of urls) {
   const path = url.pathname;

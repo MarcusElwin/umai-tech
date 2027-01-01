@@ -1,5 +1,5 @@
 ---
-// Draw the purchase routes at build time. Each curve interpolates between
+// Draw the illustration at build time. Each curve interpolates between
 // the two edge paths, so the illustration needs no client-side animation.
 const steps = 32;
 const routes = Array.from({ length: steps + 1 }, (_, index) => {
@@ -16,19 +16,20 @@ const routes = Array.from({ length: steps + 1 }, (_, index) => {
     <p class="eyebrow">AI engineering &nbsp;·&nbsp; Stockholm</p>
     <h1 id="name">Marcus Elwin<span aria-hidden="true">.</span></h1>
     <p class="intro-copy">
-      I build <a href="https://aura-llm.dev/">Aura</a> to route model requests and
-      <a href="https://hemra.dev/">HEMRA</a> to test AI agents. I write about the
-      engineering decisions behind AI products.
+      <strong>Umai Tech</strong> is my AI lab and product studio.
+      I write about what I learn turning experiments into tools like
+      <a href="https://aura-llm.dev/">Aura</a> and <a href="https://hemra.dev/">HEMRA</a>.
     </p>
-    <div class="flex gap-x-5 flex-wrap mt-2 sm:mt-3">
+    <div class="flex gap-x-3 sm:gap-x-5 flex-wrap mt-2 sm:mt-3">
+      <a href="/products" class="text-link">Products →</a>
       <a href="https://github.com/MarcusElwin" class="text-link">GitHub →</a>
       <a href="/cv" class="text-link">CV →</a>
       <a href="mailto:marcus@umai-tech.com" class="text-link">Email me →</a>
     </div>
   </div>
 
-  <figure aria-hidden="true">
-    <svg viewBox="0 0 400 243" preserveAspectRatio="none" fill="none" stroke="currentColor">
+  <figure>
+    <svg aria-hidden="true" viewBox="0 0 400 243" preserveAspectRatio="none" fill="none" stroke="currentColor">
       <defs>
         <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">
           <circle cx="7" cy="7" r=".72" fill="currentColor" stroke="none" opacity=".28" />
@@ -46,11 +47,21 @@ const routes = Array.from({ length: steps + 1 }, (_, index) => {
         </g>
       ))}
     </svg>
-    <figcaption><span>01 Checkout</span><span>02 Shipping</span><span>03 Claims</span></figcaption>
+    <figcaption>
+      <span lang="ja">うまい</span>
+      <p>In Japanese, <em>umai</em> can mean “delicious” or “skillful.”
+        I want my tools to feel as carefully made as a favorite dish.</p>
+    </figcaption>
   </figure>
 </section>
 
 <style>
+  /* Only the three characters in the name, so it works without a system Japanese font. */
+  @font-face {
+    font-family: 'Umai JP';
+    src: url('../fonts/umai-jp.woff2') format('woff2');
+    font-display: swap;
+  }
   .intro {
     display: grid;
     grid-template-columns: 1.4fr 1fr;
@@ -72,29 +83,43 @@ const routes = Array.from({ length: steps + 1 }, (_, index) => {
     text-wrap: pretty;
     max-width: 47ch;
   }
+  .intro-copy strong { color: var(--ink); font-weight: 650; }
   .intro-copy a { text-decoration: underline 1px; }
   .intro-copy a:hover { text-decoration-thickness: 2px; }
   figure { width: 100%; max-width: 24.375rem; margin-left: auto; color: var(--trace); }
-  svg { width: 100%; aspect-ratio: 400/243; }
+  svg { width: 100%; aspect-ratio: 2.1; }
+  /* Compensate for the artwork's aspect ratio so the nodes stay round. */
+  circle { transform: scaleY(1.276); transform-origin: center; transform-box: fill-box; }
   figcaption {
-    display: flex;
-    justify-content: space-between;
-    font: .6875rem/1.4 var(--metadata);
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    margin-top: .5rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: .875rem;
+    align-items: center;
+    margin-top: 1.125rem;
+    color: var(--muted);
+    font-size: .8125rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  [lang="ja"] {
+    font: 400 clamp(1.35rem, 2.55vw, 1.875rem)/1 'Umai JP', serif;
     color: var(--violet);
+    white-space: nowrap;
   }
   @media (max-width: 48rem) {
     .intro { grid-template-columns: 1.34fr 1fr; gap: .94rem; }
-    figcaption { letter-spacing: 0; }
+    figcaption { gap: .625rem; }
+  }
+  @media (42rem < width < 54rem) {
+    figcaption { grid-template-columns: 1fr; gap: .5rem; }
   }
   @media (max-width: 42rem) {
     .intro { grid-template-columns: 1fr; padding-block: 2rem 1.5rem; }
     h1 { font-size: clamp(2.5rem, 13vw, 4.18rem); }
     figure { max-width: none; }
     svg { aspect-ratio: 2.6/1; }
-    /* Keep the nodes round when the illustration is wider on mobile. */
-    circle { transform: scaleY(1.58); transform-origin: center; transform-box: fill-box; }
+    circle { transform: scaleY(1.58); }
+    figcaption { margin-top: .875rem; }
+    [lang="ja"] { font-size: clamp(1.25rem, 6.5vw, 1.875rem); }
   }
 </style>

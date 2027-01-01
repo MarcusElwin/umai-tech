@@ -1,11 +1,11 @@
 # Umai Tech — Marcus Elwin
 
-> Personal writing and projects from Stockholm, Sweden. Topics include AI agents, evaluation, commerce and developer tools.
+> Umai Tech is Marcus Elwin’s AI lab and product studio in Stockholm, Sweden. He writes about the experiments behind Aura, HEMRA and other projects in AI engineering and commerce.
 
 ## Start here
 
 - [Essays](https://www.umai-tech.com/blog)
-- [Open-source projects](https://www.umai-tech.com/projects)
+- [Projects](https://www.umai-tech.com/projects)
 - [Products](https://www.umai-tech.com/products)
 - [About](https://www.umai-tech.com/about)
 - [CV](https://www.umai-tech.com/cv)

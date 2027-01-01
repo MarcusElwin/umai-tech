@@ -4,7 +4,7 @@
 
 # Umai Tech
 
-> Marcus Elwin’s personal site for writing and projects in AI engineering, agent evaluation and commerce.
+> Umai Tech is Marcus Elwin’s AI lab and product studio. He writes about the experiments behind tools like Aura and HEMRA.
 
 <div align="center">
 

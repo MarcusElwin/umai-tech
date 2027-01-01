@@ -1,5 +1,6 @@
 ---
 import type { Project } from '../data/projects';
+import { getStars } from '../data/github';
 
 interface Props {
   project: Project;
@@ -8,37 +9,73 @@ interface Props {
 
 const { project, compact } = Astro.props;
 const { title, description, links, highlight } = project;
+const source = links.find(link => link.github);
+const stars = source?.github && await getStars(source.github.repo, source.github.fallbackStars);
+const featured = compact && highlight;
 ---
 
-{compact && highlight ? (
-  <a class="project" href={links[0].href}>
-    <h3>{title} <span aria-hidden="true">→</span></h3>
-    <p>{highlight.summary}</p>
-    <div class="meta">{highlight.category}</div>
-  </a>
-) : (
-  <article class="project">
-    <h2>{title}</h2>
-    <p>{description}</p>
-    <div class="flex flex-wrap gap-x-5">
-      {links.map(({ label, href }) => (
-        <a href={href} class="text-link" aria-label={label + ' · ' + title}>
-          {label} <span aria-hidden="true">→</span>
-        </a>
-      ))}
-    </div>
-  </article>
-)}
+<article class:list={['project', { compact }]}>
+  <div class="project-heading">
+    {featured ? (
+      <h3><a href={links[0].href}>{title} <span aria-hidden="true">→</span></a></h3>
+    ) : <h2>{title}</h2>}
+    {source && stars !== undefined && (
+      <a class="stars" href={source.href + '/stargazers'}
+        title="View stargazers on GitHub"
+        aria-label={`${title} on GitHub, ${stars} ${stars === 1 ? 'star' : 'stars'}`}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none"
+          stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M12 2.5l2.94 6.05 6.67.95-4.82 4.68 1.14 6.62L12 17.67 6.07 20.8l1.14-6.62L2.39 9.5l6.67-.95Z" />
+        </svg>
+        {stars.toLocaleString('en-US')}
+      </a>
+    )}
+  </div>
+  {featured ? (
+    <>
+      <p>{featured.summary}</p>
+      <div class="meta">{featured.category}</div>
+    </>
+  ) : (
+    <>
+      <p>{description}</p>
+      <div class="flex flex-wrap gap-x-5">
+        {links.map(({ label, href }) => (
+          <a href={href} class="text-link" aria-label={label + ' · ' + title}>
+            {label} <span aria-hidden="true">→</span>
+          </a>
+        ))}
+      </div>
+    </>
+  )}
+</article>
 
 <style>
   .project {
-    display: block;
+    position: relative;
     padding-block: 1.1rem;
     border-top: 1px solid var(--rule);
   }
-  a.project:first-of-type { border: 0; }
+  .compact:first-of-type { border: 0; }
+  .project-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
   h2, h3 { font-size: 1.1875rem; font-weight: 670; letter-spacing: -.03em; }
-  span, a.project:hover h3 { color: var(--violet); }
+  /* The summary links to the product. The star count has its own tap target. */
+  h3 a::after { content: ''; position: absolute; inset: 0; }
+  span, h3 a:hover, .stars:hover { color: var(--violet); }
+  .stars {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-width: 44px;
+    min-height: 44px;
+    margin-block: -.5rem;
+    color: var(--muted);
+    font: .875rem var(--metadata);
+  }
+  .stars svg { color: var(--violet); }
+  .stars:hover svg { fill: currentColor; }
   p {
     margin: .35rem 0;
     max-width: 46ch;

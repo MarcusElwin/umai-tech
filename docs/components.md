@@ -325,7 +325,7 @@ The footer keeps Products, CV, Contact, social profiles and the design system ac
 
 ### `Hero.astro`
 
-The homepage introduces Marcus and links directly to Aura and HEMRA. Astro draws the purchase illustration at build time.
+The homepage introduces Marcus and Umai Tech, his AI lab and product studio. It links to Aura, HEMRA and Products. The caption explains the Japanese name. The local Noto Serif CJK JP subset contains only うまい.
 
 ### `Features.astro`
 
@@ -378,6 +378,8 @@ Displays product information with status indicators and features.
 ### `ProjectCard.astro`
 
 Pass a project from `src/data/projects.ts`. On the Projects page, each row shows the full description and all links. The homepage uses `compact` for highlighted projects. Its summary links to the first URL in the project’s `links` array.
+
+Use `source('owner/repo', verifiedStarCount)` for a public GitHub repository. The build looks up the star count with a three-second timeout and falls back to the supplied count if GitHub is unavailable. Counts stay static until the next build. No client requests or GitHub token are needed. Omit the source link for a project without a public repository.
 
 ```astro
 <ProjectCard project={project} />
