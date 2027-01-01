@@ -339,14 +339,9 @@ Pass a `posts` array from the blog collection. The archive uses the default layo
 
 ### `InteractiveCV.astro`
 
-Dynamic, interactive resume component with print functionality and JSON-like display.
+Renders the profile, experience, skills, education and projects from one CV data object. Each section has a direct link such as `/cv#experience`. All five sections appear in print and when JavaScript is disabled.
 
-**Features:**
-- Interactive sections with hover effects
-- Print-optimized layout
-- JSON-style data visualization
-- Responsive typography
-- Expandable sections
+With JavaScript enabled, readers can switch sections, view the same data as JSON in Terminal mode, or expand the reader. Escape returns to the page. Download PDF links directly to the existing résumé in `public/assets/resume_marcus.pdf`.
 
 ## Card Components
 

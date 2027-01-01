@@ -32,6 +32,17 @@ for (const page of [home, projects]) {
   assert(stars.length > 0 && stars.every(([, repo]) => repos.includes(repo)));
 }
 
+// CV sections, PDF and code examples must remain available without JavaScript.
+const cv = read('cv/index.html');
+for (const section of ['overview', 'experience', 'skills', 'education', 'projects']) {
+  assert(cv.includes(`href="#${section}"`) && cv.includes(`id="${section}"`), 'Missing CV section ' + section);
+}
+assert(cv.includes('href="/assets/resume_marcus.pdf"') && existsSync(join(root, 'assets/resume_marcus.pdf')));
+const guide = read('design-system/index.html');
+assert.equal((guide.match(/class="sample"[^>]*style="background-color:\s*#[a-f0-9]{6}/gi) || []).length, 12, 'Missing theme swatches');
+assert(guide.includes('data-ct-panel="1"') && guide.includes('id="gallery"'));
+for (const [, path] of guide.matchAll(/href="(\/blog\/[^"]+)"/g)) assert(routes.has(path), 'Unknown example ' + path);
+
 for (const url of urls) {
   const path = url.pathname;
   const page = read(join(path, 'index.html'));
@@ -52,8 +63,8 @@ for (const url of urls) {
     for (const [, href] of page.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g)) {
       assert(routes.has(new URL(href, origin).pathname), 'Unknown link ' + href + ' on ' + path);
     }
-    assert(!page.includes('fonts.googleapis.com'), 'Remote font stylesheet on ' + path);
   }
+  assert(!page.includes('fonts.googleapis.com/css'), 'Remote font stylesheet on ' + path);
 }
 
 const legacy = read('blog/unpopular-opinion-hard-good-ds/index.html');
@@ -62,4 +73,4 @@ assert.equal(images.length, 7);
 assert(images.every(([tag]) => tag.includes('loading="lazy"') && tag.includes('width="1024"') && tag.includes('height="1024"')));
 const contact = read('contact/index.html');
 assert(contact.includes('id="form-feedback"') && contact.includes('mailto:marcus@umai-tech.com'));
-console.log('Verified', routes.size, 'canonical pages and', posts.length, 'article links. Image, archive and contact checks passed.');
+console.log('Verified', routes.size, 'canonical pages and', posts.length, 'article links. CV, design system, image, archive and contact checks passed.');

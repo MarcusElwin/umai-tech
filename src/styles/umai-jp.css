@@ -1,0 +1,6 @@
+/* Only the three characters in the name, so it works without a system Japanese font. */
+@font-face {
+  font-family: 'Umai JP';
+  src: url('../fonts/umai-jp.woff2') format('woff2');
+  font-display: swap;
+}

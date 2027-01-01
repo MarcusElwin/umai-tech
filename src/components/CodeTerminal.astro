@@ -1,7 +1,4 @@
 ---
-// Terminal-style code component matching the Aura docs aesthetic.
-// Renders a dark, rounded panel with a titlebar (mac dots + label + lang chip + copy button)
-// and either one block or a tab strip across multiple languages.
 
 import { codeToHtml } from 'shiki';
 
@@ -39,169 +36,92 @@ const rendered = await Promise.all(
   }))
 );
 
-const id = `ct-${Math.random().toString(36).slice(2, 9)}`;
+const id = 'ct-' + Math.random().toString(36).slice(2);
 const multi = rendered.length > 1;
 ---
 
-<div class="code-terminal my-6" data-ct-id={id}>
-  <div class="rounded-xl overflow-hidden ring-1 ring-gray-800 dark:ring-gray-700/60 bg-[#0d1117] shadow-lg">
-
-    {/* Titlebar */}
-    <div class="flex items-center justify-between px-4 py-2.5 bg-[#161b22] border-b border-gray-800">
-      <div class="flex items-center gap-3 min-w-0">
-        {/* Mac traffic-light dots */}
-        <div class="flex items-center gap-1.5 flex-shrink-0" aria-hidden="true">
-          <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
-        </div>
-        {title && (
-          <span class="font-mono text-xs text-gray-400 truncate">{title}</span>
-        )}
-      </div>
-
-      <div class="flex items-center gap-2">
-        {/* Lang chip when single-tab */}
-        {!multi && (
-          <span class="font-mono text-[10px] uppercase tracking-wider text-gray-500">
-            {rendered[0].label}
-          </span>
-        )}
-        {/* Copy button — wired per tab via JS */}
-        <button
-          type="button"
-          class="ct-copy flex items-center gap-1.5 px-2 py-1 rounded text-[11px] text-gray-400 hover:text-white hover:bg-gray-800 transition"
-          aria-label="Copy code"
-        >
-          <svg class="ct-copy-icon w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-          </svg>
-          <span class="ct-copy-label">Copy</span>
-        </button>
-      </div>
-    </div>
-
-    {/* Tab strip */}
-    {multi && (
-      <div class="flex border-b border-gray-800 bg-[#0d1117]" role="tablist">
-        {rendered.map((r, i) => (
-          <button
-            type="button"
-            role="tab"
-            data-ct-tab={i}
-            class={`ct-tab relative px-4 py-2 text-xs font-medium transition-colors ${
-              i === 0
-                ? 'text-purple-400 ct-tab-active'
-                : 'text-gray-500 hover:text-gray-200'
-            }`}
-            aria-selected={i === 0 ? 'true' : 'false'}
-          >
-            {r.label}
-          </button>
-        ))}
-      </div>
-    )}
-
-    {/* Tab panels */}
-    <div class="relative">
+<div class="code-terminal" data-ct-id={id}>
+  <div class="ct-title">
+    <span class="meta">{title || 'Code'}{!multi && title !== rendered[0].label && ' / ' + rendered[0].label}</span>
+    <button class="ct-copy js-only" type="button" aria-live="polite">Copy code</button>
+  </div>
+  {multi && (
+    <div class="ct-tabs js-only" role="tablist" aria-label={title || 'Examples'}>
       {rendered.map((r, i) => (
-        <div
-          data-ct-panel={i}
-          class={`ct-panel ${i === 0 ? '' : 'hidden'}`}
-          role="tabpanel"
-          data-code={r.code}
-        >
-          <div class="ct-shiki-wrap text-sm" set:html={r.html}></div>
-        </div>
+        <button type="button" id={id + '-tab-' + i} role="tab" data-ct-tab={i} class="ct-tab"
+          aria-selected={i === 0} tabindex={i === 0 ? 0 : -1} aria-controls={id + '-panel-' + i}>
+          {r.label}
+        </button>
       ))}
     </div>
-  </div>
+  )}
+  {rendered.map((r, i) => (
+    <div id={id + '-panel-' + i} data-ct-panel={i} class="ct-panel" data-code={r.code}
+      role={multi ? 'tabpanel' : undefined} aria-labelledby={multi ? id + '-tab-' + i : undefined}>
+      {multi && <div class="meta fallback">{r.label}</div>}
+      <div class="ct-shiki-wrap" set:html={r.html}></div>
+    </div>
+  ))}
 </div>
 
-<script is:inline define:vars={{ id }}>
-  (function () {
-    const root = document.querySelector(`[data-ct-id="${id}"]`);
-    if (!root) return;
-
-    const tabs = root.querySelectorAll('[data-ct-tab]');
-    const panels = root.querySelectorAll('[data-ct-panel]');
-    const copyBtn = root.querySelector('.ct-copy');
-    const copyLabel = root.querySelector('.ct-copy-label');
-
-    let activeIndex = 0;
-
-    function setActive(i) {
-      activeIndex = i;
-      tabs.forEach((t, ti) => {
-        if (ti === i) {
-          t.classList.add('text-purple-400', 'ct-tab-active');
-          t.classList.remove('text-gray-500');
-          t.setAttribute('aria-selected', 'true');
-        } else {
-          t.classList.remove('text-purple-400', 'ct-tab-active');
-          t.classList.add('text-gray-500');
-          t.setAttribute('aria-selected', 'false');
-        }
+<script>
+  for (const root of document.querySelectorAll('.code-terminal')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ct-tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-ct-panel]')];
+    const copy = root.querySelector<HTMLButtonElement>('.ct-copy')!;
+    let active = 0;
+    let feedback: number;
+    function select(index: number) {
+      active = index;
+      tabs.forEach((tab, i) => {
+        tab.setAttribute('aria-selected', String(i === index));
+        tab.tabIndex = i === index ? 0 : -1;
       });
-      panels.forEach((p, pi) => {
-        if (pi === i) p.classList.remove('hidden');
-        else p.classList.add('hidden');
-      });
+      panels.forEach((panel, i) => { panel.hidden = i !== index; });
+      copy.textContent = 'Copy code';
     }
-
-    tabs.forEach((t) => {
-      t.addEventListener('click', () => {
-        const idx = parseInt(t.getAttribute('data-ct-tab') || '0', 10);
-        setActive(idx);
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => select(i));
+      tab.addEventListener('keydown', event => {
+        const last = tabs.length - 1;
+        const keys: Record<string, number> = {
+          ArrowRight: i === last ? 0 : i + 1, ArrowLeft: i === 0 ? last : i - 1,
+          Home: 0, End: last,
+        };
+        if (!(event.key in keys)) return;
+        event.preventDefault();
+        select(keys[event.key]);
+        tabs[active].focus();
       });
     });
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', async () => {
-        const panel = root.querySelector(`[data-ct-panel="${activeIndex}"]`);
-        const code = panel?.getAttribute('data-code') || '';
-        try {
-          await navigator.clipboard.writeText(code);
-          if (copyLabel) copyLabel.textContent = 'Copied!';
-          copyBtn.classList.add('text-green-400');
-          copyBtn.classList.remove('text-gray-400');
-          setTimeout(() => {
-            if (copyLabel) copyLabel.textContent = 'Copy';
-            copyBtn.classList.remove('text-green-400');
-            copyBtn.classList.add('text-gray-400');
-          }, 1800);
-        } catch (e) {
-          if (copyLabel) copyLabel.textContent = 'Failed';
-          setTimeout(() => { if (copyLabel) copyLabel.textContent = 'Copy'; }, 1800);
-        }
-      });
-    }
-  })();
+    select(0);
+    copy.addEventListener('click', async () => {
+      clearTimeout(feedback);
+      try {
+        await navigator.clipboard.writeText(panels[active].dataset.code ?? '');
+        copy.textContent = 'Copied';
+      } catch {
+        copy.textContent = 'Copy failed';
+      }
+      feedback = window.setTimeout(() => { copy.textContent = 'Copy code'; }, 1800);
+    });
+  }
 </script>
 
 <style>
-  /* Active-tab purple underline */
-  .code-terminal .ct-tab.ct-tab-active::after {
-    content: '';
-    position: absolute;
-    bottom: -1px; left: 0; right: 0;
-    height: 2px;
-    background: linear-gradient(to right, #8b5cf6, #d946ef);
+  .code-terminal { border-block: 1px solid var(--rule); margin-block: 1.8rem; min-width: 0; }
+  .ct-title, .ct-tabs { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: center; }
+  .ct-title { justify-content: space-between; min-height: 44px; }
+  .meta { overflow-wrap: anywhere; }
+  .ct-tabs { border-top: 1px solid var(--rule); }
+  button { font-size: .8125rem; font-weight: 570; min-height: 44px; color: var(--muted); }
+  .ct-copy, button:hover, [aria-selected="true"] { color: var(--violet); }
+  [aria-selected="true"] { box-shadow: inset 0 -2px; }
+  .fallback { padding-block: .5rem; }
+  :global(.js) .fallback { display: none; }
+  .ct-shiki-wrap :global(pre) {
+    padding: 1.15rem; overflow-x: auto; margin: 0;
+    font: .85rem/1.65 'JetBrains Mono', monospace;
   }
-
-  /* Shiki output styling — match the terminal panel */
-  .code-terminal .ct-shiki-wrap :global(pre) {
-    margin: 0 !important;
-    padding: 1rem 1.25rem !important;
-    background: transparent !important;
-    border-radius: 0 !important;
-    overflow-x: auto;
-    font-size: 0.85rem;
-    line-height: 1.55;
-  }
-  .code-terminal .ct-shiki-wrap :global(code) {
-    background: transparent !important;
-    padding: 0 !important;
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
+  .ct-shiki-wrap :global(code) { font: inherit; }
 </style>

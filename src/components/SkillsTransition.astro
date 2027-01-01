@@ -50,7 +50,7 @@ function getCategoryStyle(category: string) {
 <div class="skills-transition my-8">
   <!-- Condensed Header -->
   <div class="bg-gradient-to-r from-umai-gray-50 to-white dark:from-umai-gray-800 dark:to-umai-gray-700 rounded-xl border border-umai-gray-200 dark:border-umai-gray-600 p-4 mb-4">
-    <div class="flex items-start justify-between gap-4">
+    <div class="flex flex-col sm:flex-row items-start justify-between gap-4">
       <div class="flex-1">
         <h4 class="text-lg font-semibold text-gray-900 dark:text-white mb-1">Skills Transition in the Vibe Coding Era</h4>
         <p class="text-sm text-gray-600 dark:text-gray-400 mb-3">Technical skills decline while human judgment becomes critical</p>
@@ -58,7 +58,7 @@ function getCategoryStyle(category: string) {
         <!-- Collapse Toggle -->
         <button 
           id="skills-toggle" 
-          class="flex items-center space-x-2 text-sm text-umai-accent hover:text-umai-accent/80 transition-colors focus:outline-none"
+          class="flex items-center space-x-2 text-sm text-umai-accent hover:text-umai-accent/80 transition-colors min-h-11"
           aria-expanded="false"
           aria-controls="skills-content"
         >
@@ -70,7 +70,7 @@ function getCategoryStyle(category: string) {
       </div>
       
       <!-- Quick Summary -->
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1.5 px-2 py-1 rounded-md bg-orange-50 dark:bg-orange-950/30 border border-orange-200/40 dark:border-orange-800/30">
           <div class="w-2 h-2 rounded-full bg-orange-500"></div>
           <span class="text-xs font-medium text-orange-700 dark:text-orange-300">Declining</span>

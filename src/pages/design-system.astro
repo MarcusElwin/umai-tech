@@ -1,4 +1,11 @@
 ---
+import '../styles/umai-jp.css';
+import '../styles/article-figures.css';
+import styles from '../styles/global.css?raw';
+import { getCollection } from 'astro:content';
+import WritingList from '../components/WritingList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { projects } from '../data/projects';
 import fs from 'node:fs';
 import path from 'node:path';
 import Layout from '../layouts/Layout.astro';
@@ -36,7 +43,7 @@ function walk(dir: string): string[] {
   });
 }
 
-const searchFiles = ['./src/pages', './src/layouts', './src/content/blog']
+const searchFiles = ['./src/pages', './src/layouts', './src/components', './src/content/blog']
   .map((dir) => path.resolve(dir))
   .flatMap((dir) => walk(dir))
   // exclude this page so the gallery below doesn't count as "production usage"
@@ -110,338 +117,179 @@ const gallery = [
   { name: 'CareerPathEvolution', from: 'the-third-path-player-coach-at-scale', Component: CareerPathEvolution },
 ];
 
-const brandColors = [
-  { name: '--paper', hex: '#fffefa', usage: 'Page background in light mode' },
-  { name: '--ink', hex: '#1f1a2c', usage: 'Primary text in light mode' },
-  { name: '--violet', hex: '#6136c3', usage: 'Links and labels in light mode' },
-  { name: '--paper (dark)', hex: '#19171f', usage: 'Page background in dark mode' },
-  { name: '--ink (dark)', hex: '#f6f2fd', usage: 'Primary text in dark mode' },
-  { name: '--violet (dark)', hex: '#c6a9ff', usage: 'Links and labels in dark mode' },
-  { name: 'umai-primary', hex: '#0a0a0a', usage: 'Dark surfaces, primary text, dark-mode background' },
-  { name: 'umai-secondary', hex: '#f5f5f5', usage: 'Light surfaces, inverted text on dark' },
-  { name: 'umai-accent', hex: '#8B5CF6', usage: 'Brand purple — links, highlights, eyebrows, CTAs' },
-  { name: 'umai-accent-dark', hex: '#7C3AED', usage: 'Hover states, gradients' },
-  { name: 'umai-accent-darker', hex: '#6D28D9', usage: 'Pressed states, deep gradients' },
-  { name: 'umai-accent-light', hex: '#A78BFA', usage: 'Dark-mode accents, soft highlights' },
+// Display the same paired values used by the site, even without client JavaScript.
+const themes = [...styles.matchAll(/:root(\.dark)?\s*\{([^}]+)\}/g)].map(([, dark, block]) => ({
+  name: dark ? 'Dark' : 'Light',
+  values: Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[\da-f]{6});/gi)].map(([, name, value]) => [name, value])),
+}));
+const tokens = [
+  ['paper', 'Background'], ['ink', 'Text'], ['muted', 'Secondary text'],
+  ['rule', 'Dividers'], ['violet', 'Links'], ['trace', 'Illustrations'],
 ];
-
-const grayScale = [
-  { step: '50', hex: '#FAFAFA' },
-  { step: '100', hex: '#F4F4F5' },
-  { step: '200', hex: '#E4E4E7' },
-  { step: '300', hex: '#D4D4D8' },
-  { step: '400', hex: '#A1A1AA' },
-  { step: '500', hex: '#71717A' },
-  { step: '600', hex: '#52525B' },
-  { step: '700', hex: '#3F3F46' },
-  { step: '800', hex: '#27272A' },
-  { step: '900', hex: '#18181B' },
+const faces = [
+  ['Fraunces', 'Display type', 'Three agents and a hoodie', 'display'],
+  ['Inter', 'Body and controls', 'I write about the experiments behind the products I build.', 'body'],
+  ['JetBrains Mono', 'Source code', 'const result = await agent.run(task)', 'code'],
+  ['Noto Serif CJK JP', 'The name Umai', 'うまい', 'kana'],
 ];
-
-const fonts = [
-  {
-    name: 'Fraunces',
-    token: '--display',
-    role: 'Page titles and article links',
-    sample: 'Three agents and a hoodie',
-    class: 'font-[family-name:var(--display)]',
-  },
-  {
-    name: 'Inter',
-    token: 'font-sans',
-    role: 'Body, navigation, project headings and UI',
-    sample: 'The harness is the product. Build agents that ship.',
-    class: 'font-sans',
-  },
-  {
-    name: 'JetBrains Mono',
-    token: 'font-mono',
-    role: 'Code, terminals, eyebrows, data',
-    sample: './marcus-cv --display --interactive',
-    class: 'font-mono',
-  },
-  {
-    name: 'Noto Sans JP',
-    token: 'font-japanese',
-    role: 'Japanese brand accents',
-    sample: 'うまい — skillful, delicious',
-    class: 'font-japanese',
-  },
-];
-
-const calloutTypes = ['info', 'warning', 'error', 'success', 'note', 'insight'] as const;
+const notes = [
+  ['info', 'Context', 'An agent can hand off a task to another agent.'],
+  ['note', 'Test case', 'The examples below use the same test case.'],
+  ['insight', 'Tracing', 'A trace shows which step changed the outcome.'],
+  ['success', 'Passed', 'The new route passed all three checks.'],
+  ['warning', 'Caution', 'A retry can trigger the same action twice.'],
+  ['error', 'Invalid response', 'The response did not match the expected format.'],
+] as const;
+const contents = ['Color', 'Typography', 'Patterns', 'Articles', 'Inventory', 'Gallery'];
+const samplePosts = (await getCollection('blog')).sort((a, b) => +b.data.pubDate - +a.data.pubDate).slice(0, 1);
 ---
 
-<Layout
-  title="Design System — Umai Tech"
-  description="The Umai Tech design system: brand colors, typography, and the component library used across the site and blog."
->
-  <section class="site-width page-content">
-    <div class="max-w-5xl mx-auto">
-      <div class="mb-12">
-        <h1 class="page-title">Design system<span aria-hidden="true">.</span></h1>
-        <p class="page-copy">
-          The typography, colors and components behind Umai Tech
-          (<span class="font-japanese" lang="ja">うまい</span>).
-        </p>
-      </div>
+<Layout title="Design system" description="Explore the type, color, article layouts and interactive components used across Umai Tech.">
+  <div class="site-width page-content guide">
+    <p class="eyebrow">Umai Tech &nbsp;·&nbsp; Reference</p>
+    <h1 class="page-title">Design system<span aria-hidden="true">.</span></h1>
+    <p class="page-copy">The visual language of the lab, from the lettering on the homepage to the diagrams in my writing.</p>
+    <nav aria-label="Design system sections">
+      {contents.map(name => <a class="text-link" href={'#' + name.toLowerCase()}>{name}</a>)}
+    </nav>
 
-      <!-- Colors -->
-      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Color tokens</h2>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
-        Page colors live in <code>src/styles/global.css</code>. Article components use the palette in <code class="font-mono text-umai-accent">tailwind.config.mjs</code> with utilities such as
-        <code class="font-mono text-umai-accent">text-umai-accent</code>,
-        <code class="font-mono text-umai-accent">bg-umai-gray-900</code>, etc.
-      </p>
-
-      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 mb-8">
-        {brandColors.map((color) => (
-          <div class="rounded-2xl border border-umai-gray-200 dark:border-umai-gray-700 overflow-hidden bg-white dark:bg-umai-gray-800">
-            <div class="h-20" style={`background: ${color.hex};`}></div>
-            <div class="p-4">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-sm font-bold text-gray-900 dark:text-white">{color.name}</span>
-                <span class="font-mono text-xs text-umai-gray-500 dark:text-umai-gray-400">{color.hex}</span>
-              </div>
-              <p class="mt-1 text-xs leading-5 text-umai-gray-500 dark:text-umai-gray-400">{color.usage}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-3">Gray scale <span class="font-mono text-sm font-normal text-umai-gray-500">umai-gray-*</span></h3>
-      <div class="mb-16 grid grid-cols-5 sm:grid-cols-10 overflow-hidden rounded-2xl border border-umai-gray-200 dark:border-umai-gray-700">
-        {grayScale.map((gray) => (
-          <div class="flex h-24 flex-col justify-end p-2" style={`background: ${gray.hex};`}>
-            <span class={`font-mono text-[0.65rem] font-bold ${Number(gray.step) >= 500 ? 'text-white/80' : 'text-umai-gray-700'}`}>{gray.step}</span>
-            <span class={`font-mono text-[0.55rem] ${Number(gray.step) >= 500 ? 'text-white/50' : 'text-umai-gray-500'}`}>{gray.hex}</span>
-          </div>
-        ))}
-      </div>
-
-      <!-- Typography -->
-      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-6">Typography</h2>
-      <div class="mb-16 space-y-3">
-        {fonts.map((font) => (
-          <div class="rounded-2xl border border-umai-gray-200 bg-umai-gray-50 p-5 dark:border-umai-gray-700 dark:bg-umai-gray-800/70">
-            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
-              <span class="text-sm font-bold text-gray-900 dark:text-white">{font.name}</span>
-              <span class="font-mono text-xs text-umai-accent">{font.token}</span>
-            </div>
-            <p class={`${font.class} text-2xl text-gray-900 dark:text-white`}>{font.sample}</p>
-            <p class="mt-2 text-xs text-umai-gray-500 dark:text-umai-gray-400">{font.role}</p>
-          </div>
-        ))}
-      </div>
-
-      <!-- Patterns -->
-      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Core patterns</h2>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
-        The recurring shapes across pages and blog components.
-      </p>
-      <div class="mb-16 grid gap-4 sm:grid-cols-2">
-        <div class="group relative overflow-hidden rounded-2xl border border-umai-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-umai-accent/50 hover:shadow-xl hover:shadow-umai-accent/10 dark:border-umai-gray-700 dark:bg-umai-gray-800/80">
-          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-umai-accent to-umai-accent-light opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
-          <p class="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-umai-accent">eyebrow label</p>
-          <h4 class="text-lg font-bold tracking-tight text-gray-900 dark:text-white">Hover-lift card</h4>
-          <p class="mt-2 text-sm leading-6 text-umai-gray-600 dark:text-umai-gray-300">
-            Rounded-2xl, subtle border, lifts on hover with an accent gradient bar that fades in along the top edge.
-          </p>
-        </div>
-        <div class="rounded-2xl border border-umai-gray-200 bg-white p-5 dark:border-umai-gray-700 dark:bg-umai-gray-800/80">
-          <p class="mb-3 text-xs font-bold uppercase tracking-[0.18em] text-umai-accent">buttons</p>
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="button" class="rounded-full bg-umai-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-umai-gray-800 dark:bg-umai-secondary dark:text-umai-primary dark:hover:bg-white">
-              Primary pill
-            </button>
-            <button type="button" class="rounded-xl bg-umai-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-umai-accent-dark">
-              Accent action
-            </button>
-            <span class="rounded-full border border-umai-accent/20 bg-umai-accent/10 px-3 py-1 text-[0.68rem] font-bold uppercase tracking-[0.14em] text-umai-accent">
-              chip / badge
-            </span>
-          </div>
-          <p class="mt-4 text-sm leading-6 text-umai-gray-600 dark:text-umai-gray-300">
-            Pills for navigation-level actions, accent rectangles for in-content actions, mono-tracking chips for metadata.
-          </p>
-        </div>
-      </div>
-
-      <!-- Callouts -->
-      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Callout</h2>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
-        Boxed emphasis in blog posts. <code class="font-mono text-umai-accent">insight</code> carries thesis-level statements,
-        <code class="font-mono text-umai-accent">success</code> principles and playbooks,
-        <code class="font-mono text-umai-accent">warning</code> risks,
-        <code class="font-mono text-umai-accent">info</code> context, and
-        <code class="font-mono text-umai-accent">note</code> cross-references.
-      </p>
-      <div class="mb-16">
-        {calloutTypes.map((type) => (
-          <Callout type={type} title={`type="${type}"`}>
-            One strong sentence the reader's eye should land on.
-          </Callout>
-        ))}
-      </div>
-
-      <!-- Citations -->
-      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Citation</h2>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
-        Attributed quotes. <code class="font-mono text-umai-accent">pullquote</code> is reserved for a post's single marquee quote.
-      </p>
-      <div class="mb-16">
-        <Citation author="Marcus Elwin" source="The Moat Is the Harness, Not the Model" type="pullquote">
-          The model is the rented car — the harness is the road network.
-        </Citation>
-        <Citation author="Marcus Elwin" source="umai-tech.com" type="quote">
-          A supporting quote uses the quieter quote treatment.
-        </Citation>
-        <Citation author="Marcus Elwin" source="umai-tech.com" type="reference">
-          Less prominent attributions use the reference treatment.
-        </Citation>
-      </div>
-
-      <!-- Code -->
-      <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Code terminal</h2>
-      <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
-        Dark terminal panel with mac dots, tab strip, and Shiki highlighting (GitHub Dark) — also how you consume the tokens.
-      </p>
-      <CodeTerminal
-        title="umai-tech · tokens"
-        examples={[
-          {
-            label: 'Tailwind',
-            lang: 'html',
-            code: `<!-- Accent text + eyebrow pattern -->
-<p class="text-xs font-bold uppercase tracking-[0.18em] text-umai-accent">
-  eyebrow label
-</p>
-
-<!-- Card surface, light + dark -->
-<div class="rounded-2xl border border-umai-gray-200 bg-white
-            dark:border-umai-gray-700 dark:bg-umai-gray-800/80">
-  ...
-</div>`,
-          },
-          {
-            label: 'Config',
-            lang: 'javascript',
-            code: `// tailwind.config.mjs
-colors: {
-  'umai-primary': '#0a0a0a',
-  'umai-secondary': '#f5f5f5',
-  'umai-accent': '#8B5CF6',      // + dark / darker / light
-  'umai-gray': { 50: '#FAFAFA', /* ... */ 900: '#18181B' },
-},
-fontFamily: {
-  sans: ['Inter', 'system-ui', 'sans-serif'],
-  mono: ['JetBrains Mono', 'monospace'],
-  japanese: ['Noto Sans JP', 'sans-serif'],
-}`,
-          },
-        ]}
-      />
-
-      <!-- Component inventory -->
-      <div class="mt-16">
-        <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Component inventory</h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
-          Every component in <code class="font-mono text-umai-accent">src/components/</code>, scanned at
-          build time and grouped by where it's actually used — this list can't go stale.
-        </p>
-
-        <div class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl border border-umai-gray-200 bg-umai-gray-50 p-4 text-center dark:border-umai-gray-700 dark:bg-umai-gray-800/70">
-            <div class="text-2xl font-bold text-umai-accent">{inventory.length}</div>
-            <div class="text-xs text-umai-gray-500 dark:text-umai-gray-400">components</div>
-          </div>
-          <div class="rounded-2xl border border-umai-gray-200 bg-umai-gray-50 p-4 text-center dark:border-umai-gray-700 dark:bg-umai-gray-800/70">
-            <div class="text-2xl font-bold text-umai-accent">{usedCount}</div>
-            <div class="text-xs text-umai-gray-500 dark:text-umai-gray-400">in production</div>
-          </div>
-          <div class="rounded-2xl border border-umai-gray-200 bg-umai-gray-50 p-4 text-center dark:border-umai-gray-700 dark:bg-umai-gray-800/70">
-            <div class="text-2xl font-bold text-umai-accent">{(totalLines / 1000).toFixed(1)}k</div>
-            <div class="text-xs text-umai-gray-500 dark:text-umai-gray-400">lines of component code</div>
-          </div>
-          <div class="rounded-2xl border border-umai-gray-200 bg-umai-gray-50 p-4 text-center dark:border-umai-gray-700 dark:bg-umai-gray-800/70">
-            <div class="text-2xl font-bold text-umai-accent">{gallery.length}</div>
-            <div class="text-xs text-umai-gray-500 dark:text-umai-gray-400">in the live gallery below</div>
-          </div>
-        </div>
-
-        {groupOrder.map((groupName) => (
-          <div class="mb-8">
-            <h3 class="mb-3 flex items-baseline gap-2 text-lg font-bold text-gray-900 dark:text-white">
-              {groupName.startsWith('Post: ') ? (
-                <>Post <span class="font-mono text-sm font-normal text-umai-accent">{groupName.replace('Post: ', '')}</span></>
-              ) : (
-                groupName
-              )}
-              <span class="font-mono text-xs font-normal text-umai-gray-400">×{groups.get(groupName)!.length}</span>
-            </h3>
-            <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {groups.get(groupName)!.map((component) => (
-                <div class="rounded-xl border border-umai-gray-200 bg-white p-3 dark:border-umai-gray-700 dark:bg-umai-gray-800/80">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <span class="font-mono text-sm font-bold text-gray-900 dark:text-white">{component.name}</span>
-                    <span class="font-mono text-[0.65rem] text-umai-gray-400 shrink-0">{component.lines} loc</span>
-                  </div>
-                  {component.usedIn.length > 0 && (
-                    <div class="mt-2 flex flex-wrap gap-1">
-                      {component.usedIn.slice(0, 2).map((usage) => (
-                        <span class="rounded-full bg-umai-gray-100 px-2 py-0.5 font-mono text-[0.6rem] text-umai-gray-500 dark:bg-umai-gray-900 dark:text-umai-gray-400">
-                          {usage.label.length > 28 ? `${usage.label.slice(0, 28)}…` : usage.label}
-                        </span>
-                      ))}
-                      {component.usedIn.length > 2 && (
-                        <span class="px-1 font-mono text-[0.6rem] text-umai-gray-400">+{component.usedIn.length - 2}</span>
-                      )}
-                    </div>
-                  )}
+    <section id="color">
+      <h2>Color</h2>
+      <div class="swatches">
+        {tokens.map(([name, use]) => (
+          <div class="token">
+            <h3>{use}</h3>
+            <code class="meta">--{name}</code>
+            <div class="pair">
+              {themes.map(theme => (
+                <div>
+                  <span class="sample" style={{ backgroundColor: theme.values[name] }}></span>
+                  <span class="meta">{theme.name}</span>
+                  <code>{theme.values[name]}</code>
                 </div>
               ))}
             </div>
           </div>
         ))}
       </div>
+    </section>
 
-      <!-- Live gallery -->
-      <div class="mt-16">
-        <h2 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-white mb-2">Live gallery</h2>
-        <p class="text-sm text-gray-600 dark:text-gray-400 mb-6">
-          Every self-contained component, rendered live — expand to inspect. Prop-driven components
-          (<code class="font-mono text-umai-accent">MoatRadar</code>,
-          <code class="font-mono text-umai-accent">FlywheelDiagram</code>,
-          <code class="font-mono text-umai-accent">Timeline</code>, …) need post data, so they live in
-          the inventory above and render in their posts.
-        </p>
-        <div class="space-y-3">
-          {gallery.map(({ name, from, Component }) => (
-            <details class="group rounded-2xl border border-umai-gray-200 bg-white dark:border-umai-gray-700 dark:bg-umai-gray-800/60">
-              <summary class="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 p-4 [&::-webkit-details-marker]:hidden">
-                <span class="flex items-center gap-3">
-                  <span class="font-mono text-sm font-bold text-gray-900 dark:text-white">&lt;{name} /&gt;</span>
-                  <span class="hidden sm:inline rounded-full bg-umai-gray-100 px-2 py-0.5 font-mono text-[0.6rem] text-umai-gray-500 dark:bg-umai-gray-900 dark:text-umai-gray-400">
-                    {from}
-                  </span>
-                </span>
-                <span class="font-mono text-xs text-umai-accent transition-transform group-open:rotate-90">▸</span>
-              </summary>
-              <div class="border-t border-umai-gray-200 p-4 dark:border-umai-gray-700">
-                <Component />
-              </div>
-            </details>
-          ))}
+    <section id="typography">
+      <h2>Typography</h2>
+      {faces.map(([name, use, sample, variant]) => (
+        <div class="specimen">
+          <div><h3>{name}</h3><span class="meta">{use}</span></div>
+          <p class={variant} lang={variant === 'kana' ? 'ja' : undefined}>{sample}</p>
         </div>
-      </div>
+      ))}
+    </section>
 
-      <div class="mt-16">
-        <Callout type="insight" title="The rule of thumb">
-          Neutral zinc grays do the layout work, one purple does the talking, and the mono font marks
-          anything machine-flavored. If a new component needs a second accent color, it's probably
-          the wrong design.
-        </Callout>
+    <section id="patterns">
+      <h2>Patterns</h2>
+      <div class="samples">
+        <div><h3 class="eyebrow">Selected writing</h3><WritingList posts={samplePosts} compact /></div>
+        <div><h3 class="eyebrow">Featured project</h3><ProjectCard project={projects[0]} compact /></div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    <section id="articles">
+      <h2>Article components</h2>
+      <h3>Callouts</h3>
+      <div class="notes">
+        {notes.map(([type, title, copy]) => <Callout type={type} title={title}>{copy}</Callout>)}
+      </div>
+      <h3>Quotations and sources</h3>
+      <Citation author="Marcus Elwin" source="The Moat Is the Harness, Not the Model" type="pullquote"
+        url="/blog/the-moat-is-the-harness-not-the-model">
+        A faster car gets you nowhere if the roads don't reach your destination.
+      </Citation>
+      <Citation type="quote" source="Umai Tech" url="/">I write about what I learn turning experiments into tools like Aura and HEMRA.</Citation>
+      <Citation type="reference" source="Umai Tech" url="/about">About the author</Citation>
+      <h3>Code examples</h3>
+      <CodeTerminal title="Section links" examples={[
+        {label: 'HTML', lang: 'html', code: '<a class="text-link" href="/blog">All writing →</a>'},
+        {label: 'CSS', lang: 'css', code: '.text-link {\n  color: var(--violet);\n  min-height: 44px;\n}'},
+      ]} />
+    </section>
+
+    <section id="inventory">
+      <h2>Component inventory</h2>
+      <p class="page-copy">{inventory.length} components across {totalLines.toLocaleString('en-US')} lines of source. {usedCount} have direct references in pages, layouts, components or posts, including drafts.</p>
+      {groupOrder.map(group => (
+        <details>
+          <summary>
+            <span>{group.startsWith('Post: ') ? group.slice(6).replace(/-/g, ' ').trim() : group}</span>
+            <span class="meta">{groups.get(group)!.length}</span>
+          </summary>
+          <ul>
+            {groups.get(group)!.map(item => (
+              <li>
+                <code>{item.name}</code>
+                <span>{item.usedIn.map(usage => usage.label).join(', ')}</span>
+                <span class="meta">{item.lines} lines</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </section>
+    <section id="gallery">
+      <h2>Live gallery</h2>
+      <p class="page-copy">Open any of these {gallery.length} examples to use it here or read the original article.</p>
+      {gallery.map(({name, from, Component}) => (
+        <details>
+          <summary><code>{name}</code></summary>
+          <div class="article-figures">
+            <a class="text-link" href={'/blog/' + from}>Read the article →</a>
+            <Component />
+          </div>
+        </details>
+      ))}
+    </section>
+  </div>
 </Layout>
+
+<style>
+  .guide { overflow-wrap: anywhere; }
+  .page-title { margin-top: .6rem; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 3vw, 2rem); margin-block: 1.25rem 0; border-top: 1px solid var(--rule); padding-block: .4rem; }
+  .guide > section { border-top: 1px solid var(--ink); padding: 1.8rem 0 2.75rem; }
+  h2 { font: 400 clamp(1.9rem, 3vw, 2.375rem)/1.15 var(--display); letter-spacing: -.045em; margin-bottom: 1.5rem; }
+  h3:not(.eyebrow) { font-weight: 630; letter-spacing: -.025em; }
+  .swatches { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 1.6rem 1rem; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; margin-top: .7rem; }
+  .pair code { font: .75rem var(--metadata); display: block; margin-top: .2rem; }
+  .sample { display: block; height: 4rem; margin-bottom: .35rem; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent); }
+  .specimen { display: grid; align-items: center; grid-template-columns: 26% 1fr; gap: 1rem; padding-block: 1.25rem; border-top: 1px solid var(--rule); }
+  .display { font: 400 clamp(1.75rem, 3vw, 2.5rem)/1.15 var(--display); letter-spacing: -.05em; }
+  .body { font-size: 1.125rem; }
+  .code { font-family: 'JetBrains Mono', monospace; }
+  .kana { font: 2rem/1.3 'Umai JP', serif; color: var(--violet); }
+  .samples, .notes { display: grid; gap: 0 5%; grid-template-columns: 1fr 1fr; }
+  .samples { grid-template-columns: 1.45fr 1fr; }
+  #articles > h3 { margin-top: 2rem; }
+  #articles > :global(.citation), #articles > :global(.code-terminal) { max-width: 46rem; }
+  .notes :global(.callout) { margin: 1rem 0; }
+  section > .page-copy { margin: -.5rem 0 1.5rem; }
+  details { border-top: 1px solid var(--rule); }
+  summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; cursor: pointer; font-weight: 520; list-style: none; }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content: '+'; color: var(--violet); font-size: 1.25rem; }
+  details[open] > summary::before { content: '−'; }
+  summary > :first-child { margin-right: auto; }
+  summary:hover, details[open] > summary { color: var(--violet); }
+  summary span:first-child::first-letter { text-transform: uppercase; }
+  li { border-top: 1px solid var(--rule); display: grid; grid-template-columns: 1fr 2fr auto; gap: 1.5rem; padding: .8rem 0; font-size: .8125rem; color: var(--muted); }
+  li code { color: var(--ink); }
+  summary code { font-size: .875rem; }
+  .article-figures { overflow-x: auto; }
+  @media (max-width: 66rem) { .swatches { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+  @media (max-width: 42rem) {
+    nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 .5rem; }
+    .guide > section { padding: 1.5rem 0 2rem; }
+    .specimen, .samples, .notes, li { grid-template-columns: 1fr; gap: .5rem; }
+    .swatches { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .token h3 { font-size: .9rem; }
+    .pair code { font-size: .6875rem; }
+  }
+</style>

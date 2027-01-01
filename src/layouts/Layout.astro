@@ -87,10 +87,6 @@ const article = pathname.startsWith('/blog/');
         url: new URL('/', canonical).href
       }
     }).replace(/</g, '\\u003c')} />
-
-    {pathname === '/design-system' && (
-      <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400..700&display=swap" rel="stylesheet" />
-    )}
   </head>
   <body class="min-h-screen flex flex-col">
     {!noHeader && <Header />}

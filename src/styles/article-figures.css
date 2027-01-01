@@ -1,0 +1,43 @@
+/* Shared framing for the illustrated posts and the design system gallery.
+   Leave the colors inside diagrams, code samples and data series intact. */
+.article-figures > .not-prose,
+.article-figures .code-taste-comparison > :first-child,
+.article-figures .skills-transition > :first-child {
+  margin-inline: 0;
+  padding-inline: 0;
+  border-inline: none;
+  border-color: var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--paper);
+}
+.article-figures :is(.not-prose, .code-taste-comparison, .skills-transition) :is(.rounded-3xl, .rounded-2xl, .rounded-xl) {
+  border-radius: .25rem;
+  box-shadow: none;
+}
+.article-figures :is(.rounded-3xl, .rounded-2xl, .rounded-xl):is(.bg-white, .from-white, .from-gray-50, .from-umai-gray-50, .from-gray-50\/80) {
+  background: var(--paper);
+  border-color: var(--rule);
+  border-radius: .25rem;
+  box-shadow: none;
+}
+.article-figures .not-prose > div:first-child > h3,
+.article-figures :is(.code-taste-comparison, .skills-transition) > div:first-child h4 {
+  font: 400 clamp(1.4rem, 2.5vw, 1.75rem)/1.25 var(--display);
+  letter-spacing: -.035em;
+  color: var(--ink);
+}
+.article-figures :is(.not-prose, .code-taste-comparison, .skills-transition) :is(.text-gray-600, .text-umai-gray-600) {
+  color: var(--muted);
+}
+.article-figures :is(.not-prose, .code-taste-comparison, .skills-transition) .text-umai-accent {
+  color: var(--violet);
+}
+.article-figures .not-prose a:hover { border-color: var(--violet); }
+.article-figures .code-taste-comparison button[aria-expanded] {
+  min-height: 44px;
+  outline-offset: 3px;
+}
+.article-figures .code-taste-comparison button[aria-expanded]:focus-visible {
+  outline: 2px solid var(--violet);
+}
