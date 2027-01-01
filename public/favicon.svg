@@ -1,17 +1,7 @@
-<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <!-- Background with rounded corners -->
-  <rect width="32" height="32" rx="6" fill="#8B5CF6"/>
-  
-  <!-- Modern "U" for Umai -->
-  <g fill="white">
-    <!-- Left vertical line -->
-    <rect x="9" y="8" width="3" height="16" rx="1.5"/>
-    <!-- Right vertical line -->
-    <rect x="20" y="8" width="3" height="16" rx="1.5"/>
-    <!-- Bottom curve -->
-    <path d="M9 20 C9 22.2 10.8 24 13 24 L19 24 C21.2 24 23 22.2 23 20 L20 20 C20 20.6 19.6 21 19 21 L13 21 C12.4 21 12 20.6 12 20 Z" />
-  </g>
-  
-  <!-- Subtle accent dot for "Tech" -->
-  <circle cx="24" cy="12" r="2" fill="white" opacity="0.9"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36">
+  <style>
+    path { stroke: #6136c3; }
+    @media (prefers-color-scheme: dark) { path { stroke: #c6a9ff; } }
+  </style>
+  <path fill="none" stroke-width="4" d="M3 3v15a15 15 0 0 0 30 0V3M10 3v15a8 8 0 0 0 16 0V3M17 3v15a1 1 0 0 0 2 0V3"/>
 </svg>

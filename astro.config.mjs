@@ -37,5 +37,5 @@ export default defineConfig({
     webAnalytics: { enabled: true },
     imageService: true,
   }),
-  site: 'https://umai-tech.com',
+  site: 'https://www.umai-tech.com',
 });

@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="umai-tech-logo.png" alt="Umai Tech Logo" width="200" />
+  <img src="public/favicon.svg" alt="Umai Tech" width="56" />
 </div>
 
-# Umai Tech - AI Consulting Website
+# Umai Tech
 
-> Modern Astro-based website combining Japanese craftsmanship aesthetics with cutting-edge AI technology.
+> Marcus Elwin’s personal site for writing and projects in AI engineering, agent evaluation and commerce.
 
 <div align="center">
 
@@ -33,6 +33,9 @@ pnpm build
 # Preview production build
 pnpm preview
 
+# Check the generated pages, sitemap and archive after building
+node scripts/check-site.mjs
+
 # Type checking
 pnpm astro check
 ```
@@ -40,9 +43,9 @@ pnpm astro check
 ## ✨ Key Features
 
 - **Static Site Generation** with Astro for optimal performance
-- **Japanese Cultural Integration** - Brand philosophy and design
+- **Selected writing and projects** with editorial summaries and links to build notes
 - **Full-Featured Blog** - MDX, tags, search, view tracking
-- **Collapsible Table of Contents** - Smooth animations with reading progress
+- **Table of contents** with mobile jump links and reading progress on desktop
 - **Consistent Design System** - SVG icons, unified colors, card patterns
 - **Dark Mode Support** - Consistent throughout all components
 - **Interactive CV Component** - Dynamic resume with print functionality
@@ -230,24 +233,17 @@ This project automatically deploys to Vercel:
 
 ### Color Palette
 
-| Color | Preview | Hex Code | Usage |
-|-------|---------|----------|-------|
-| **Umai Purple** | ![#8B5CF6](https://place-hold.it/20x20/8B5CF6/8B5CF6.png) | `#8B5CF6` | Primary accent, buttons, links |
-| **Umai Purple Dark** | ![#7C3AED](https://place-hold.it/20x20/7C3AED/7C3AED.png) | `#7C3AED` | Hover states, emphasis |
-| **Umai Purple Light** | ![#A78BFA](https://place-hold.it/20x20/A78BFA/A78BFA.png) | `#A78BFA` | Light backgrounds, borders |
-| **Primary Dark** | ![#0a0a0a](https://place-hold.it/20x20/0a0a0a/0a0a0a.png) | `#0a0a0a` | Text, backgrounds |
-| **Secondary Light** | ![#f5f5f5](https://place-hold.it/20x20/f5f5f5/f5f5f5.png) | `#f5f5f5` | Light backgrounds |
-| **Gray 50** | ![#fafafa](https://place-hold.it/20x20/fafafa/fafafa.png) | `#fafafa` | Lightest backgrounds |
-| **Gray 200** | ![#e4e4e7](https://place-hold.it/20x20/e4e4e7/e4e4e7.png) | `#e4e4e7` | Borders, dividers |
-| **Gray 500** | ![#71717a](https://place-hold.it/20x20/71717a/71717a.png) | `#71717a` | Muted text |
-| **Gray 700** | ![#3f3f46](https://place-hold.it/20x20/3f3f46/3f3f46.png) | `#3f3f46` | Dark borders |
-| **Gray 900** | ![#18181b](https://place-hold.it/20x20/18181b/18181b.png) | `#18181b` | Darkest backgrounds |
+The shared colors are defined in `src/styles/global.css`. Tailwind tokens for the interactive article components remain in `tailwind.config.mjs`.
+
+| Token | Light | Dark |
+| --- | --- | --- |
+| Paper | `#fffefa` | `#19171f` |
+| Ink | `#1f1a2c` | `#f6f2fd` |
+| Violet | `#6136c3` | `#c6a9ff` |
 
 ### Typography
 
-- **Primary**: Inter
-- **Code**: JetBrains Mono  
-- **Japanese**: Noto Sans JP
+Inter, Fraunces and JetBrains Mono are served locally. See [the font license](public/fonts-license.txt). Only the design system loads Noto Sans JP.
 
 ### Components
 

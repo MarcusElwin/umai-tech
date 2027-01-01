@@ -25,23 +25,25 @@ src/content/blog/
 title: "Your Post Title"
 description: "Brief description for SEO and previews"
 pubDate: 2024-01-15
-author: "Marcus Elwin"
-tags: ["AI", "Machine Learning", "GenAI"]
-heroImage: "/images/blog/hero-image.jpg"
 ---
 ```
 
 #### Optional Frontmatter
 
 ```yaml
----
-# ... required fields ...
-draft: true                    # Hide from production
-canonicalURL: "https://..."   # Original source URL
-readTime: "8 min read"        # Manual override
-socialImage: "/og-image.jpg"   # Custom social share image
----
+shortTitle: "Three agents and a hoodie"
+summary: "What happens when checkout, shipping and claims agents have to find a missing parcel?"
+topic: "Commerce"
+featured: true
+author: "Marcus Elwin"
+tags: ["AI", "Machine Learning", "GenAI"]
+heroImage: "/images/blog/hero-image.jpg"
+updatedDate: 2026-09-10
 ```
+
+The homepage and Writing page use `shortTitle` and `summary` when available. They fall back to the full `title` and `description`. Article pages and social previews always use the full fields.
+
+Choose a topic such as Agents & evaluation, Career, Commerce or Engineering. Topic and tag filters are separate. The archive merges differently capitalized tags. Set `featured: true` to prioritize an essay for one of three homepage slots.
 
 ### Content Guidelines
 
@@ -123,26 +125,7 @@ All posts automatically generate:
 
 ## Content Collections Schema
 
-The content is managed through Astro's Content Collections with TypeScript validation:
-
-```typescript
-// src/content/config.ts
-const blog = defineCollection({
-  type: 'content',
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.date(),
-    author: z.string(),
-    tags: z.array(z.string()),
-    heroImage: z.string().optional(),
-    draft: z.boolean().default(false),
-    canonicalURL: z.string().url().optional(),
-    readTime: z.string().optional(),
-    socialImage: z.string().optional(),
-  }),
-});
-```
+Astro validates the schema in [src/content/config.ts](../src/content/config.ts) at build time. Run `pnpm build` and then `node scripts/check-site.mjs` to check the static output, including article links and the sitemap.
 
 ## Images and Media
 

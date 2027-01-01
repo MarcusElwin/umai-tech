@@ -93,7 +93,7 @@ function getCategoryIcon(categoryName: string) {
           
           <!-- Accordion Header -->
           <button 
-            class="accordion-header w-full p-6 flex items-center justify-between hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors duration-200"
+            class="accordion-header w-full p-4 sm:p-6 flex flex-col gap-3 sm:flex-row items-start sm:items-center justify-between hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors duration-200"
             data-category={categoryId}
             aria-expanded="false"
           >
@@ -111,7 +111,7 @@ function getCategoryIcon(categoryName: string) {
             </div>
             
             <!-- Right Side: Summary Stats + Chevron -->
-            <div class="flex items-center gap-4 flex-shrink-0 ml-4">
+            <div class="flex items-center gap-4 flex-shrink-0 self-end sm:self-auto sm:ml-4">
               <!-- Platform Count -->
               <div class="text-right">
                 <div class="text-sm font-bold text-gray-900 dark:text-gray-100">{totalPlatforms} Platforms</div>

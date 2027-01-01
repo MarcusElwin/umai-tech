@@ -1,63 +1,100 @@
 ---
+// Draw the purchase routes at build time. Each curve interpolates between
+// the two edge paths, so the illustration needs no client-side animation.
+const steps = 32;
+const routes = Array.from({ length: steps + 1 }, (_, index) => {
+  const t = index / steps;
+  const start = 207 - 133 * t;
+  const peak = 34 + 64 * t;
+  const trough = 225 - 86 * t;
+  return `M20 ${start} C106 ${start},104 ${peak},178 ${peak} S230 ${trough},293 ${trough} Q338 ${trough} 378 ${38 + 150 * t}`;
+});
 ---
 
-<section class="relative min-h-[85vh] overflow-hidden flex items-center justify-center px-4 sm:px-6 lg:px-8 bg-white dark:bg-umai-primary">
-  <!-- Subtle purple gradient overlay -->
-  <div class="absolute inset-0 bg-gradient-to-br from-umai-accent/5 via-transparent to-umai-accent/5"></div>
-  
-  <!-- Minimal geometric pattern -->
-  <div class="absolute inset-0 opacity-[0.03] dark:opacity-[0.02]">
-    <svg class="absolute inset-0 w-full h-full" xmlns="http://www.w3.org/2000/svg">
+<section class="intro" aria-labelledby="name">
+  <div>
+    <p class="eyebrow">AI engineering &nbsp;·&nbsp; Stockholm</p>
+    <h1 id="name">Marcus Elwin<span aria-hidden="true">.</span></h1>
+    <p class="intro-copy">
+      I build <a href="https://aura-llm.dev/">Aura</a> to route model requests and
+      <a href="https://hemra.dev/">HEMRA</a> to test AI agents. I write about the
+      engineering decisions behind AI products.
+    </p>
+    <div class="flex gap-x-5 flex-wrap mt-2 sm:mt-3">
+      <a href="https://github.com/MarcusElwin" class="text-link">GitHub →</a>
+      <a href="/cv" class="text-link">CV →</a>
+      <a href="mailto:marcus@umai-tech.com" class="text-link">Email me →</a>
+    </div>
+  </div>
+
+  <figure aria-hidden="true">
+    <svg viewBox="0 0 400 243" preserveAspectRatio="none" fill="none" stroke="currentColor">
       <defs>
-        <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1" class="text-umai-accent"/>
+        <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">
+          <circle cx="7" cy="7" r=".72" fill="currentColor" stroke="none" opacity=".28" />
         </pattern>
       </defs>
-      <rect width="100%" height="100%" fill="url(#grid)" />
+      <rect x="1" y="3" width="391" height="239" fill="url(#grid)" stroke="none" />
+      <path d="M0 10h14m-7-7v14M380 10h14m-7-7v14M0 234h14m-7-7v14M380 234h14m-7-7v14" opacity=".55" />
+      {routes.map((d, index) => (
+        <path d={d} stroke-width={index === 0 || index === steps ? 1.9 : .9} opacity=".82" />
+      ))}
+      {[[20, 207], [178, 66], [293, 139]].map(([x, y]) => (
+        <g transform={`translate(${x} ${y})`}>
+          <circle r="6.3" fill="var(--paper)" stroke-width="2" />
+          <circle r="2.6" fill="currentColor" stroke="none" />
+        </g>
+      ))}
     </svg>
-  </div>
-
-  <div class="relative max-w-6xl mx-auto">
-    <!-- Small purple accent pill -->
-    <div class="mb-8 flex justify-center">
-      <div class="inline-flex items-center space-x-2 px-3 py-1 bg-umai-accent/10 dark:bg-umai-accent/20 rounded-full border border-umai-accent/20">
-        <div class="w-1.5 h-1.5 bg-umai-accent rounded-full"></div>
-        <span class="text-xs font-medium text-umai-accent uppercase tracking-wider">AI Innovation • Blog • Technology</span>
-      </div>
-    </div>
-
-    <h1 class="text-5xl sm:text-7xl lg:text-8xl font-extralight text-center text-gray-900 dark:text-white mb-6">
-      Umai<span class="font-normal text-umai-accent">Tech</span>
-    </h1>
-
-    <p class="text-lg sm:text-xl text-center text-gray-600 dark:text-gray-300 mb-12 max-w-2xl mx-auto font-light leading-relaxed">
-      Exploring AI innovation and technology. Insights on transforming complex challenges into elegant, intelligent systems.
-    </p>
-
-    <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-      <a href="/blog" class="group px-6 py-3 bg-umai-accent hover:bg-umai-accent-dark text-white text-sm font-medium rounded-full transition-all duration-200 flex items-center space-x-2">
-        <span>Read Our Blog</span>
-        <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-        </svg>
-      </a>
-      <a href="/projects" class="group px-6 py-3 text-gray-700 dark:text-gray-300 text-sm font-medium rounded-full transition-all duration-200 flex items-center space-x-2 border border-gray-200 dark:border-gray-700 hover:border-umai-accent dark:hover:border-umai-accent hover:text-umai-accent dark:hover:text-umai-accent">
-        <span>View Projects</span>
-        <svg class="w-4 h-4 opacity-0 -ml-1 transition-all duration-200 group-hover:opacity-100 group-hover:ml-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-        </svg>
-      </a>
-    </div>
-
-    <!-- Minimal floating elements -->
-    <div class="absolute -z-10 top-1/4 -left-20 w-72 h-72 bg-umai-accent/10 rounded-full blur-3xl animate-pulse"></div>
-    <div class="absolute -z-10 bottom-1/4 -right-20 w-72 h-72 bg-umai-accent-light/10 rounded-full blur-3xl animate-pulse animation-delay-2000"></div>
-  </div>
-
-  <!-- Scroll indicator -->
-  <div class="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-    <svg class="w-5 h-5 text-gray-400 dark:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-    </svg>
-  </div>
+    <figcaption><span>01 Checkout</span><span>02 Shipping</span><span>03 Claims</span></figcaption>
+  </figure>
 </section>
+
+<style>
+  .intro {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    align-items: center;
+    gap: 1.25rem;
+    padding: min(4.7vw, 3.375rem) 0 min(4vw, 2.875rem);
+    border-bottom: 1px solid var(--ink);
+  }
+  h1 {
+    font: 400 clamp(2.7rem, 7.3vw, 5.25rem)/1.12 var(--display);
+    letter-spacing: -.065em;
+    margin-block: .75rem;
+  }
+  h1 span, .intro-copy a { color: var(--violet); }
+  .intro-copy {
+    font-size: clamp(1rem, 1.81vw, 1.25rem);
+    line-height: 1.55;
+    color: var(--muted);
+    text-wrap: pretty;
+    max-width: 47ch;
+  }
+  .intro-copy a { text-decoration: underline 1px; }
+  .intro-copy a:hover { text-decoration-thickness: 2px; }
+  figure { width: 100%; max-width: 24.375rem; margin-left: auto; color: var(--trace); }
+  svg { width: 100%; aspect-ratio: 400/243; }
+  figcaption {
+    display: flex;
+    justify-content: space-between;
+    font: .6875rem/1.4 var(--metadata);
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    margin-top: .5rem;
+    color: var(--violet);
+  }
+  @media (max-width: 48rem) {
+    .intro { grid-template-columns: 1.34fr 1fr; gap: .94rem; }
+    figcaption { letter-spacing: 0; }
+  }
+  @media (max-width: 42rem) {
+    .intro { grid-template-columns: 1fr; padding-block: 2rem 1.5rem; }
+    h1 { font-size: clamp(2.5rem, 13vw, 4.18rem); }
+    figure { max-width: none; }
+    svg { aspect-ratio: 2.6/1; }
+    /* Keep the nodes round when the illustration is wider on mobile. */
+    circle { transform: scaleY(1.58); transform-origin: center; transform-box: fill-box; }
+  }
+</style>

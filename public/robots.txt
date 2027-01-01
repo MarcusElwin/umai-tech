@@ -26,4 +26,4 @@ Allow: /.well-known/
 Allow: /blog/
 Allow: /blog/*
 
-Sitemap: https://umai-tech.com/sitemap.xml
+Sitemap: https://www.umai-tech.com/sitemap.xml

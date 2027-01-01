@@ -69,7 +69,7 @@ Collapsible table of contents with reading progress indicator.
 - `title?: string` - TOC title (default: "Table of Contents")
 
 **Features:**
-- Collapsible with smooth animations
+- Native disclosure with keyboard support
 - Active section highlighting
 - Reading progress bar
 - Responsive design
@@ -317,52 +317,25 @@ Calculates and displays estimated reading time for content.
 
 ### `Header.astro`
 
-Fixed navigation header with animated logo and responsive menu.
-
-**Features:**
-- Animated logo with alternating icons
-- Responsive navigation menu
-- Mobile hamburger menu
-- Sticky positioning
-- Dark mode support
-
----
+The header links to Writing, Projects and About at every width. The monogram links home. The theme button remembers the reader’s choice in local storage and keeps Mermaid’s theme in sync.
 
 ### `Footer.astro`
 
-Site-wide footer with navigation links and brand information.
-
-**Features:**
-- Navigation links
-- Social media links
-- Brand information
-- Responsive design
-
----
+The footer keeps Products, CV, Contact, social profiles and the design system accessible across the site.
 
 ### `Hero.astro`
 
-Main landing page hero section with Japanese-inspired design.
-
-**Features:**
-- Animated background patterns
-- Call-to-action buttons
-- Responsive typography
-- Japanese aesthetic elements
-
----
+The homepage introduces Marcus and links directly to Aura and HEMRA. Astro draws the purchase illustration at build time.
 
 ### `Features.astro`
 
-Displays company expertise/services in a responsive grid layout with consistent SVG icons.
+The homepage shows up to three essays. Set `featured: true` in a post’s frontmatter to select it. Within each group, newer essays come first. The remaining places go to recent posts.
 
-**Features:**
-- Responsive grid layout
-- Consistent SVG icons
-- Hover animations
-- Service descriptions
+The adjacent project list uses entries with a `highlight` in `src/data/projects.ts`.
 
----
+### `WritingList.astro`
+
+Pass a `posts` array from the blog collection. The archive uses the default layout with searchable metadata. On the homepage, `compact` omits filter data and nests the headings under Selected writing.
 
 ### `InteractiveCV.astro`
 
@@ -404,29 +377,12 @@ Displays product information with status indicators and features.
 
 ### `ProjectCard.astro`
 
-Displays project information with GitHub integration.
+Pass a project from `src/data/projects.ts`. On the Projects page, each row shows the full description and all links. The homepage uses `compact` for highlighted projects. Its summary links to the first URL in the project’s `links` array.
 
 ```astro
-<ProjectCard 
-  title="Project Name"
-  description="Project description"
-  icon="lightning"
-  tags={["Python", "AI"]}
-  githubUrl="https://github.com/user/repo"
-  status="active"
-/>
+<ProjectCard project={project} />
+<ProjectCard project={project} compact />
 ```
-
-**Props:**
-- `title: string` - Project title
-- `description: string` - Project description
-- `icon: string` - Icon identifier
-- `tags: string[]` - Technology tags
-- `githubUrl: string` - GitHub repository URL
-- `demoUrl?: string` - Demo URL
-- `status?: 'active' | 'archived' | 'wip'` - Project status
-
----
 
 ### `ServiceCard.astro`
 
@@ -491,6 +447,8 @@ All components use consistent SVG icons from a shared icon system:
 - `legal` - Legal tech projects
 
 ### Color Palette
+
+The site uses `--paper`, `--ink`, `--muted`, `--rule` and `--violet` in `src/styles/global.css`. The Tailwind colors below remain available to article components.
 
 ```css
 /* Primary Colors */
