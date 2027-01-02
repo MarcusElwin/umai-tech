@@ -343,6 +343,12 @@ Renders the profile, experience, skills, education and projects from one CV data
 
 With JavaScript enabled, readers can switch sections, view the same data as JSON in Terminal mode, or expand the reader. Escape returns to the page. Download PDF links directly to the existing résumé in `public/assets/resume_marcus.pdf`.
 
+### `ProfileTerminal.astro`
+
+The About page has a compact terminal. Its profile, work, skills and study sections read the same data in `src/data/cv.ts` as the full CV. Projects come from the featured entries in `src/data/projects.ts`.
+
+Visitors can tap commands or type them at the prompt. The terminal switches between pre-rendered answers locally. Without JavaScript, the links open the corresponding CV sections. The PDF is a direct download in both modes.
+
 ## Card Components
 
 ### `ProductCard.astro`

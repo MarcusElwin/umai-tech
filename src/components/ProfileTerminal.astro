@@ -1,0 +1,189 @@
+---
+import TerminalFrame from './TerminalFrame.astro';
+import { cvData } from '../data/cv';
+import { projects } from '../data/projects';
+
+const { overview, experience, skills, education } = cvData;
+const featured = projects.filter(project => project.highlight);
+const commands = [
+  ['whoami', 'overview'], ['work', 'experience'], ['skills', 'skills'],
+  ['study', 'education'], ['projects', 'projects'],
+];
+
+// A pixel wordmark in the spirit of the original terminal CV, built once in Astro.
+// A single SVG path keeps the letters intact on phones and across font fallbacks.
+const glyphs: Record<string, number[]> = {
+  M: [17, 27, 31, 21, 17, 17, 17], A: [14, 17, 17, 31, 17, 17, 17],
+  R: [30, 17, 17, 30, 20, 18, 17], C: [15, 16, 16, 16, 16, 16, 15],
+  U: [17, 17, 17, 17, 17, 17, 14], S: [15, 16, 16, 14, 1, 1, 30],
+  E: [31, 16, 16, 30, 16, 16, 31], L: [16, 16, 16, 16, 16, 16, 31],
+  W: [17, 17, 17, 21, 31, 27, 17], I: [31, 4, 4, 4, 4, 4, 31],
+  N: [17, 25, 25, 21, 19, 19, 17],
+};
+const wordmark = [...overview.name.toUpperCase()].map((char, index) =>
+  glyphs[char]?.map((row, y) => Array.from({ length: 5 }, (_, x) =>
+    row & (16 >> x) ? `M${index * 6 + x} ${y}h.91v.91h-.91z` : ''
+  ).join('')).join('')
+).join('');
+---
+
+<section class="profile-terminal" aria-label="Interactive CV">
+  <TerminalFrame>
+    <a slot="action" class="pdf" href="/assets/resume_marcus.pdf" download="resume_marcus.pdf" aria-label="Download CV as PDF">PDF ↓</a>
+    <nav aria-label="CV commands">
+      {commands.map(([name, section]) => (
+        <a href={'/cv#' + section} data-command={name} aria-current={name === 'whoami' ? 'true' : undefined}>{name}</a>
+      ))}
+    </nav>
+
+    <div class="output" aria-live="polite" aria-atomic="true">
+      <div class="prompt"><span aria-hidden="true">$</span> <span data-echo>whoami</span></div>
+      <div data-answer="whoami">
+        <svg class="wordmark" viewBox="0 0 71 7" role="img" aria-label={overview.name}>
+          <path fill="currentColor" d={wordmark} />
+        </svg>
+        <dl>
+          <div><dt>Focus</dt><dd>AI agents &amp; evaluation</dd></div>
+          <div><dt>Building</dt><dd>{featured.map(p => p.title).join(' + ')}</dd></div>
+          <div><dt>Languages</dt><dd>{Object.keys(overview.languages).join(', ')}</dd></div>
+        </dl>
+      </div>
+      <div data-answer="work" hidden>
+        <ol>
+          {experience.map(job => (
+            <li>
+              <span class="year">{job.period.split(' - ')[0].slice(-4)}</span>
+              <span><strong>{job.company.split(' (')[0]}</strong> · {job.title}</span>
+            </li>
+          ))}
+        </ol>
+        <a href="/cv#experience">Full experience →</a>
+      </div>
+      <div data-answer="skills" hidden>
+        <ul>{Object.keys(skills).map(area => <li>{area}</li>)}</ul>
+        <a href="/cv#skills">Skills and tools →</a>
+      </div>
+      <div data-answer="study" hidden>
+        <ol>
+          {education.map(course => (
+            <li>
+              <span class="year">{course.period.slice(-4)}</span>
+              <span><strong>{course.field}</strong><br />{course.school}</span>
+            </li>
+          ))}
+        </ol>
+        <a href="/cv#education">Education and thesis →</a>
+      </div>
+      <div data-answer="projects" hidden>
+        {featured.map(project => (
+          <p><a href={project.links[0].href}>{project.title} →</a> {project.highlight?.summary}</p>
+        ))}
+        <a href="/projects">All projects →</a>
+      </div>
+      <div data-answer="help" hidden>
+        <p>Pick a command above or type its name below.</p>
+        <p>Try <strong>work</strong> for my career, <strong>study</strong> for education or <strong>projects</strong> for the lab.</p>
+        <p>Use <strong>cv</strong> for the full version or <strong>clear</strong> to reset.</p>
+      </div>
+      <div data-answer="cv" hidden>
+        <p><a href="/cv">Read my CV →</a></p>
+        <p><a href="/assets/resume_marcus.pdf" download="resume_marcus.pdf">Download the PDF ↓</a></p>
+      </div>
+      <div data-answer="unknown" hidden>
+        <p>Unknown command. Try <strong>help</strong> or pick a command above.</p>
+      </div>
+    </div>
+    <form hidden>
+      <label for="cv-command"><span aria-hidden="true">$</span><span class="sr-only">CV command</span></label>
+      <input id="cv-command" type="text" placeholder="Type a command or try help" maxlength="48"
+        spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="go" />
+      <button type="submit">Run <span aria-hidden="true">→</span></button>
+    </form>
+  </TerminalFrame>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('.profile-terminal')!;
+  const links = [...root.querySelectorAll<HTMLAnchorElement>('[data-command]')];
+  const answers = [...root.querySelectorAll<HTMLElement>('[data-answer]')];
+  const echo = root.querySelector<HTMLElement>('[data-echo]')!;
+  const form = root.querySelector('form')!;
+  const input = form.querySelector('input')!;
+  const aliases = new Map([
+    ['overview', 'whoami'], ['experience', 'work'], ['education', 'study'],
+    ['lab', 'projects'], ['resume', 'cv'], ['clear', 'whoami'], ['?', 'help'],
+  ]);
+
+  // Only switch between pre-rendered answers. Commands never leave this page.
+  function show(value: string) {
+    const command = value.trim().toLowerCase() || 'help';
+    const name = aliases.get(command) ?? command;
+    const answer = answers.find(el => el.dataset.answer === name) ?? answers.find(el => el.dataset.answer === 'unknown');
+    for (const link of links) {
+      if (link.dataset.command === name) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+    for (const panel of answers) panel.hidden = panel !== answer;
+    echo.textContent = command === 'clear' ? 'whoami' : command;
+    input.value = '';
+  }
+  for (const link of links) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      show(link.dataset.command!);
+    });
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    show(input.value);
+  });
+  form.hidden = false;
+</script>
+
+<style>
+  .profile-terminal { min-width: 0; }
+  nav, form:not([hidden]) { display: flex; align-items: center; padding-inline: 1.25rem; }
+  dt, nav { color: var(--quiet); }
+  .pdf, nav a, button { display: inline-flex; align-items: center; min-height: 44px; }
+  button { color: var(--accent); white-space: nowrap; gap: .4rem; }
+  nav { justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--edge); font-size: .8125rem; }
+  nav a[aria-current] { color: var(--accent); box-shadow: inset 0 -2px; }
+  nav a:hover, button:hover, .pdf:hover { color: white; }
+  .output { padding: 1.25rem 1.5rem; min-height: 14rem; }
+  .prompt { margin-bottom: .85rem; }
+  .prompt span:first-child, label, .year { color: var(--prompt); }
+  .wordmark { display: block; width: 100%; max-width: 25rem; color: var(--accent); margin: 1.25rem 0 1.35rem; }
+  dl div, li { display: flex; align-items: baseline; gap: 1rem; }
+  dt { flex: 0 0 6rem; }
+  .year { flex-shrink: 0; }
+  dd { margin: 0; }
+  dl div + div, li + li { margin-top: .35rem; }
+  .output a, strong { color: var(--accent); font-weight: 500; }
+  .output a { text-decoration: underline; }
+  .output p + p { margin-top: .85rem; }
+  [data-answer] > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .4rem; }
+  .output:has([data-answer]:not([hidden]) > a) { padding-bottom: .65rem; }
+  form { gap: .75rem; border-top: 1px solid var(--edge); }
+  input { flex: 1; min-width: 0; min-height: 3.25rem; background: transparent; color: inherit; caret-color: var(--accent); }
+  input::placeholder { color: var(--quiet); }
+  @media (max-width: 59rem) {
+    nav { font-size: .75rem; }
+    nav, form:not([hidden]) { padding-inline: 1rem; }
+    .output { padding: 1.15rem; min-height: 13.25rem; }
+    dt { flex-basis: 5.2rem; }
+  }
+  @media (pointer: coarse) {
+    input { font-size: 1rem; }
+    input::placeholder { font-size: .75rem; }
+  }
+  @media (max-width: 26rem) {
+    nav { font-size: .72rem; }
+    .output { min-height: 0; }
+    .output, nav, form:not([hidden]) { padding-inline: .85rem; }
+    dl div, form { gap: .55rem; }
+  }
+  @media (max-width: 22rem) {
+    nav { font-size: .66rem; gap: .25rem; }
+  }
+</style>

@@ -38,6 +38,14 @@ for (const section of ['overview', 'experience', 'skills', 'education', 'project
   assert(cv.includes(`href="#${section}"`) && cv.includes(`id="${section}"`), 'Missing CV section ' + section);
 }
 assert(cv.includes('href="/assets/resume_marcus.pdf"') && existsSync(join(root, 'assets/resume_marcus.pdf')));
+const about = read('about/index.html');
+assert(about.includes('href="/cv"') && about.includes('href="/assets/resume_marcus.pdf"'));
+for (const [, section] of about.matchAll(/href="\/cv#([a-z]+)"/g)) {
+  assert(cv.includes(`id="${section}"`), 'Missing About page CV target ' + section);
+}
+for (const command of ['whoami', 'work', 'skills', 'study', 'projects']) {
+  assert(about.includes(`data-command="${command}"`) && about.includes(`data-answer="${command}"`), command);
+}
 const guide = read('design-system/index.html');
 assert.equal((guide.match(/class="sample"[^>]*style="background-color:\s*#[a-f0-9]{6}/gi) || []).length, 12, 'Missing theme swatches');
 assert(guide.includes('data-ct-panel="1"') && guide.includes('id="gallery"'));
@@ -61,7 +69,9 @@ for (const url of urls) {
   }
   if (['/', '/blog', '/projects', '/about'].includes(path)) {
     for (const [, href] of page.matchAll(/<a\b[^>]*?href="(\/[^"]*)"/g)) {
-      assert(routes.has(new URL(href, origin).pathname), 'Unknown link ' + href + ' on ' + path);
+      const pathname = new URL(href, origin).pathname;
+      if (pathname.startsWith('/assets/')) assert(existsSync(join(root, pathname)), 'Missing ' + href);
+      else assert(routes.has(pathname), 'Unknown link ' + href + ' on ' + path);
     }
   }
   assert(!page.includes('fonts.googleapis.com/css'), 'Remote font stylesheet on ' + path);

@@ -1,0 +1,53 @@
+<div class="terminal-frame">
+  <div class="titlebar">
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span>marcus@umai-tech <span class="path">~/cv</span></span>
+    <div class="action"><slot name="action" /></div>
+  </div>
+  <slot />
+</div>
+
+<style>
+  .terminal-frame {
+    --accent: #c6abff;
+    --quiet: #b6aec9;
+    --edge: #41394e;
+    --prompt: #8ee1c2;
+    color: #f5f0ff;
+    background: #1c1826;
+    border-radius: .75rem;
+    border: 1px solid var(--edge);
+    font: .85rem/1.6 var(--metadata);
+    overflow-wrap: anywhere;
+  }
+  .terminal-frame :global(:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    min-height: 45px;
+    padding-inline: 1.25rem;
+    font-size: .75rem;
+    gap: 1rem;
+    border-radius: .75rem .75rem 0 0;
+    background: #292335;
+    border-bottom: 1px solid var(--edge);
+  }
+  .lights { display: flex; gap: .35rem; }
+  i { width: .56rem; height: .56rem; border-radius: 50%; background: #ee9489; }
+  i:nth-child(2) { background: #e6bf77; }
+  i:last-child { background: #8dd4b0; }
+  .path { color: var(--quiet); }
+  .action { margin-left: auto; color: var(--accent); white-space: nowrap; }
+  @media (max-width: 59rem) {
+    .terminal-frame { font-size: .8125rem; }
+    .titlebar { padding-inline: 1rem; }
+  }
+  @media (max-width: 26rem) {
+    .terminal-frame { font-size: .8rem; }
+    .titlebar { gap: .65rem; font-size: .7rem; padding-inline: .85rem; }
+  }
+  @media (max-width: 22rem) {
+    .path { display: none; }
+    .lights { gap: .25rem; }
+  }
+</style>
