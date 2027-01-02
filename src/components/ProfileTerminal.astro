@@ -1,6 +1,6 @@
 ---
 import TerminalFrame from './TerminalFrame.astro';
-import { cvData } from '../data/cv';
+import { cvData, resumeUrl } from '../data/cv';
 import { projects } from '../data/projects';
 
 const { overview, experience, skills, education } = cvData;
@@ -29,7 +29,7 @@ const wordmark = [...overview.name.toUpperCase()].map((char, index) =>
 
 <section class="profile-terminal" aria-label="Interactive CV">
   <TerminalFrame>
-    <a slot="action" class="pdf" href="/assets/resume_marcus.pdf" download="resume_marcus.pdf" aria-label="Download CV as PDF">PDF ↓</a>
+    <a slot="action" class="pdf" href={resumeUrl} download="resume_marcus.pdf" aria-label="Download CV as PDF">PDF ↓</a>
     <nav aria-label="CV commands">
       {commands.map(([name, section]) => (
         <a href={'/cv#' + section} data-command={name} aria-current={name === 'whoami' ? 'true' : undefined}>{name}</a>
@@ -43,7 +43,8 @@ const wordmark = [...overview.name.toUpperCase()].map((char, index) =>
           <path fill="currentColor" d={wordmark} />
         </svg>
         <dl>
-          <div><dt>Focus</dt><dd>AI agents &amp; evaluation</dd></div>
+          <div><dt>Role</dt><dd>{overview.title}</dd></div>
+          <div><dt>Focus</dt><dd>Agent harnesses &amp; evaluation</dd></div>
           <div><dt>Building</dt><dd>{featured.map(p => p.title).join(' + ')}</dd></div>
           <div><dt>Languages</dt><dd>{Object.keys(overview.languages).join(', ')}</dd></div>
         </dl>
@@ -52,7 +53,7 @@ const wordmark = [...overview.name.toUpperCase()].map((char, index) =>
         <ol>
           {experience.map(job => (
             <li>
-              <span class="year">{job.period.split(' - ')[0].slice(-4)}</span>
+              <span class="year" title={job.period}>{job.period.split(' - ')[0].slice(-4)}</span>
               <span><strong>{job.company.split(' (')[0]}</strong> · {job.title}</span>
             </li>
           ))}
@@ -87,7 +88,7 @@ const wordmark = [...overview.name.toUpperCase()].map((char, index) =>
       </div>
       <div data-answer="cv" hidden>
         <p><a href="/cv">Read my CV →</a></p>
-        <p><a href="/assets/resume_marcus.pdf" download="resume_marcus.pdf">Download the PDF ↓</a></p>
+        <p><a href={resumeUrl} download="resume_marcus.pdf">Download the PDF ↓</a></p>
       </div>
       <div data-answer="unknown" hidden>
         <p>Unknown command. Try <strong>help</strong> or pick a command above.</p>

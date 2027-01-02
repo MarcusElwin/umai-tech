@@ -1,25 +1,47 @@
-// Render the full CV and the About terminal from one snapshot.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+// /assets is cached for a year. Refresh every download link when the PDF changes.
+const resumePath = '/assets/resume_marcus.pdf';
+const version = createHash('sha256').update(readFileSync('public' + resumePath)).digest('hex').slice(0, 12);
+export const resumeUrl = resumePath + '?v=' + version;
+
+const currentRole = {
+  title: "Member of Technical Staff",
+  company: "Legora",
+  period: "August 2026 - Present",
+  location: "Stockholm, Sweden",
+  achievements: [
+    "Contribute to Legora’s core agent harness and evaluation platform.",
+  ],
+};
+
+// The CV, About page and profile terminal use the same current position.
 export const cvData = {
   overview: {
     name: "Marcus Elwin",
-    title: "AI Lead @ Kustom (fmr. Klarna Checkout)",
-    tagline: "building scalable AI solutions for bold brands",
+    title: `${currentRole.title} at ${currentRole.company}`,
+    tagline: "AI engineering and model evaluation",
     location: "Greater Stockholm Metropolitan Area",
     email: "marcus@elwin.com",
     linkedin: "linkedin.com/in/MarcusElwin",
     blog: "dswithmac.com",
     website: "umai-tech.com",
     summary:
-      "AI Engineer & Product Leader with broad experience from FinTech, Retail and Legal Tech. My strengths are LLMs, agentic systems and MLOps. I enjoy building AI from zero-to-one and driving projects end-to-end.",
-    journey: "Data Scientist → Product Manager → AI Engineer → AI Lead",
+      "I work on Legora’s core agent harness and evaluation platform. I’ve built tools for contract review, led AI at Kustom and developed credit models at Tink. My work combines controlled experiments, model backtesting and A/B testing to measure how AI systems perform in practice.",
+    journey: `Data Scientist → Product Manager → AI Engineer → AI Lead → ${currentRole.title}`,
     core_expertise: [
-      "ML Engineering & AI Systems",
-      "LLMs, Agents & Harness Engineering",
-      "Evaluation & LLMOps",
-      "RAG & Hybrid Search",
-      "Python, TypeScript, PyTorch",
-      "Product Management",
-      "Cloud (GCP, Azure, AWS) & DevOps (GitHub, Docker, K8s)",
+      "Agent harnesses, tool use and model evaluation",
+      "Experimental design, backtesting and A/B testing",
+      "Production machine learning, MLOps and LLMOps",
+      "Retrieval, language model fine-tuning and deep reinforcement learning",
+      "Python, TypeScript, Rust, SQL, PyTorch and DuckDB",
+      "Product discovery, technical leadership and mentoring",
+    ],
+    community: [
+      { role: "Ambassador", organization: "Agentic AI Foundation", period: "June 2026 - Present" },
+      { role: "Speaker", organization: "AgenticDevDays", period: "2026" },
+      { role: "Mentor", organization: "Stockholm AI", period: "September 2024 - May 2025" },
     ],
     languages: {
       Swedish: "Native Speaker",
@@ -28,30 +50,27 @@ export const cvData = {
     },
   },
   experience: [
+    currentRole,
     {
       title: "AI Lead",
-      company: "Kustom (fmr. Klarna Checkout)",
-      period: "May 2025 - Present",
+      company: "Kustom (formerly Klarna Checkout)",
+      period: "May 2025 - August 2026",
       location: "Stockholm, Sweden",
       achievements: [
-        "Own end-to-end AI strategy, roadmap, and delivery for agentic commerce across Europe's leading checkout platform (24,000+ businesses)",
-        "Architect agent-based systems with multi-step reasoning, tool selection, and graceful error recovery",
-        "Establish quality bars using evaluation frameworks and A/B testing",
-        "Key initiative: AI-powered upsell on the confirmation page — incremental revenue at the highest-intent moment",
-        "Collaborate with platform partners and merchants to define use cases, co-design solutions, and drive network-wide adoption",
+        "Led AI strategy and delivery for checkout and agentic commerce with product teams, merchants and platform partners.",
+        "Established evaluation frameworks and A/B tests for agents that reason across steps, select tools and recover from errors.",
+        "Led AI-powered upsell initiatives on the order confirmation page.",
       ],
     },
     {
       title: "Lead AI Engineer",
-      company: "Miramis Technologies (fmr. Pocketlaw)",
+      company: "Pocketlaw (now Miramis Technologies)",
       period: "November 2023 - May 2025",
       location: "Stockholm, Sweden",
       achievements: [
-        "First AI & data hire — pioneered AI and data initiatives across the company",
-        "Designed scalable data pipelines and established data-driven workflows",
-        "Built LLM-powered features: PLAI document assistant, AI auto-tagging, and an agentic contract review tool",
-        "Created internal Text2SQL tool 'PLarvis' for analytics",
-        "Owned the AI strategy and mentored a growing AI team (1 FTE)",
+        "Joined as the first ML engineer and was promoted to Lead AI Engineer in December 2024.",
+        "Built data pipelines, the PLAI document assistant, auto-tagging and agent-assisted contract review. Evaluated language models for legal workflows.",
+        "Built PLarvis, an internal text-to-SQL tool, led AI strategy and ML operations, and mentored an AI engineer.",
       ],
     },
     {
@@ -67,13 +86,13 @@ export const cvData = {
       ],
     },
     {
-      title: "Senior Data Scientist",
+      title: "Data Scientist / Senior Data Scientist",
       company: "Tink",
       period: "April 2021 - January 2023",
       location: "Stockholm, Sweden",
       achievements: [
         "Built credit and risk products using machine learning, deep learning, and open banking data",
-        "Income classification and risky-transaction classification as predictive features for credit risk modelling",
+        "Fine-tuned BERT models and developed classifiers for income and risky transactions",
         "Developed credit scoring models and ran backtests with many clients",
         "Defined 'golden paths' for ML deployment on Vertex AI together with the platform team",
         "Tools: SageMaker (AWS), BigQuery (GCP), Python, Airflow, Kubernetes",
@@ -93,14 +112,14 @@ export const cvData = {
       ],
     },
     {
-      title: "Economic & Statistical Research Analyst",
+      title: "Economic & Statistical Research Analyst / MSc Thesis",
       company: "Nasdaq",
       period: "October 2016 - March 2019",
       location: "Stockholm, Sweden",
       achievements: [
-        "Quantitative analysis, data science, business intelligence, and market microstructure research",
-        "High-frequency trading classification and clustering",
-        "EXSIM: reinforcement-learning exchange simulator",
+        "Started with part-time research and my MSc thesis, then joined full time as an analyst in July 2018.",
+        "Applied statistical analysis and machine learning to market microstructure and high-frequency trading.",
+        "Trained and evaluated DQN and PPO market makers in simulated Nasdaq Nordic markets against random policies.",
         "Commodities slide-deck automation in R; main tools SQL and R",
       ],
     },
@@ -113,6 +132,7 @@ export const cvData = {
         "Agent Architectures",
         "MLOps",
         "Production ML",
+        "Deep reinforcement learning",
       ],
     },
     "LLMs, Agents & Harness Engineering": {
@@ -121,18 +141,19 @@ export const cvData = {
         "Claude",
         "ChatGPT",
         "Mistral",
-        "Agentic Systems",
+        "Agent harnesses",
+        "Model evaluation",
         "Tool Use",
         "Prompt Engineering",
       ],
     },
     "Programming": {
       level: 90,
-      items: ["Python", "TypeScript", "PyTorch", "SQL", "R"],
+      items: ["Python", "TypeScript", "Rust", "SQL", "R", "PyTorch", "DuckDB"],
     },
     "Evaluation & LLMOps": {
       level: 88,
-      items: ["Evaluation Frameworks", "A/B Testing", "DSPy", "Observability"],
+      items: ["Experimental design", "Backtesting", "A/B testing", "DSPy", "Observability"],
     },
     "Product Management": {
       level: 85,
@@ -159,13 +180,13 @@ export const cvData = {
     },
     {
       degree: "Bachelor of Engineering (B.Eng.)",
-      field: "IT Engineering",
+      field: "Information & Communication Technology",
       school: "KTH Royal Institute of Technology",
       period: "2013 - 2016",
       location: "Stockholm, Sweden",
     },
     {
-      degree: "Bachelor's degree",
+      degree: "Bachelor of Science (BSc)",
       field: "Business & Economics",
       school: "Stockholm University",
       period: "2015 - 2017",
@@ -180,6 +201,18 @@ export const cvData = {
     },
   ],
   projects: [
+    {
+      name: "Kleene",
+      link: "github.com/MarcusElwin/kleene",
+      description:
+        "Built a Rust and DuckDB harness that turns CallSQL into model calls, subagents and tool runs. Compared three agent modes on the same tasks, tracking success, cost, tokens and runtime.",
+    },
+    {
+      name: "redline-llm",
+      link: "github.com/MarcusElwin/redline-llm",
+      description:
+        "Built a research prototype to compare local adapters with an API baseline for legal redlining. Evaluated semantic similarity, edit similarity and clause preservation for each sample.",
+    },
     {
       name: "iii — Go SDK Contributions",
       link: "github.com/iii-hq/iii",

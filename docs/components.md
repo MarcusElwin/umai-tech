@@ -341,7 +341,7 @@ Pass a `posts` array from the blog collection. The archive uses the default layo
 
 Renders the profile, experience, skills, education and projects from one CV data object. Each section has a direct link such as `/cv#experience`. All five sections appear in print and when JavaScript is disabled.
 
-With JavaScript enabled, readers can switch sections, view the same data as JSON in Terminal mode, or expand the reader. Escape returns to the page. Download PDF links directly to the existing résumé in `public/assets/resume_marcus.pdf`.
+With JavaScript enabled, readers can switch sections, view the same data as JSON in Terminal mode, or expand the reader. Escape returns to the page. Replace `public/assets/resume_marcus.pdf` to update the download. The build uses a hash of the PDF in all three download links so returning readers get the latest copy. Update the date and page count beside the CV download when replacing it.
 
 ### `ProfileTerminal.astro`
 

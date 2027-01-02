@@ -1,11 +1,13 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ProfileTerminal from '../components/ProfileTerminal.astro';
+import { cvData } from '../data/cv';
 
+const { title } = cvData.overview;
 const questions = [
   {
     topic: 'Commerce',
-    question: 'Can three agents sort out a missing parcel?',
+    question: 'Can three agents sort out a missing hoodie?',
     href: '/blog/three-agents-and-a-hoodie-a2a-across-the-purchase-lifecycle',
   },
   {
@@ -21,19 +23,20 @@ const questions = [
 ];
 ---
 
-<Layout title="About Marcus Elwin" description="I’m Marcus Elwin, an AI engineer in Stockholm. Explore my CV and the experiments behind Umai Tech, my AI lab and product studio.">
+<Layout title="About Marcus Elwin" description={`I’m Marcus Elwin, ${title}. Explore my CV and the experiments behind Umai Tech, my AI lab and product studio.`}>
   <article class="site-width" id="marcus-elwin">
     <div class="intro">
       <header>
         <p class="eyebrow">AI engineer &nbsp;·&nbsp; Stockholm, Sweden</p>
         <h1 class="page-title">Hi, I’m Marcus<span aria-hidden="true">.</span></h1>
         <p class="lead">
-          I started at Nasdaq studying how orders move through a stock exchange.
-          A decade later, I built three AI agents to see who’d deal with a missing hoodie.
+          I’m a {title}.
+          I work on the core agent harness and evaluation platform.
         </p>
         <p class="story">
-          Along the way, I went from data science to product management at Tink,
-          built tools for lawyers reviewing contracts at Pocketlaw and worked on checkout at Kustom.
+          I started at Nasdaq studying how orders move through a stock exchange.
+          Since then, I’ve moved from data science to product at Tink, built contract review tools
+          at Pocketlaw and led AI at Kustom.
         </p>
         <div class="links">
           <a class="text-link" href="/cv">Read my CV →</a>

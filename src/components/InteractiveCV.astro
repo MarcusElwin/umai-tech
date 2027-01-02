@@ -1,11 +1,11 @@
 ---
 import TerminalFrame from './TerminalFrame.astro';
-import { cvData } from '../data/cv';
+import { cvData, resumeUrl } from '../data/cv';
 
 const { overview, experience, skills, education, projects } = cvData;
 const sections = ['overview', 'experience', 'skills', 'education', 'projects'] as const;
 const stats = [
-  ['Experience', '9+ years'],
+  ['Experience', 'Since 2016'],
   ['Companies', new Set(experience.map(job => job.company)).size],
   ['Industries', '6+'],
   ['Languages', Object.keys(overview.languages).length],
@@ -20,10 +20,10 @@ const stats = [
       <p class="page-copy">{overview.title}</p>
     </div>
     <div class="download">
-      <a class="text-link" id="download-pdf-btn" href="/assets/resume_marcus.pdf" download="resume_marcus.pdf">
+      <a class="text-link" id="download-pdf-btn" href={resumeUrl} download="resume_marcus.pdf">
         Download PDF <span aria-hidden="true">↓</span>
       </a>
-      <span class="meta">Updated Apr 2026</span>
+      <span class="meta">Oct 2026 · 2 pages</span>
     </div>
   </header>
 
@@ -67,6 +67,16 @@ const stats = [
                   <dl>{Object.entries(overview.languages).map(([name, level]) => (
                     <div><dt>{name}</dt><dd>{level}</dd></div>
                   ))}</dl>
+                  <h3 class="eyebrow">Community</h3>
+                  <ul class="community">
+                    {overview.community.map(item => (
+                      <li>
+                        <strong>{item.organization}</strong>
+                        <span>{item.role}</span>
+                        <span class="meta">{item.period}</span>
+                      </li>
+                    ))}
+                  </ul>
                 </aside>
               </div>
             )}
@@ -227,6 +237,9 @@ const stats = [
   dl { margin: .75rem 0 2rem; font-size: .875rem; }
   dl div { padding: .55rem 0; border-top: 1px solid var(--rule); align-items: baseline; }
   dd { color: var(--ink); font-weight: 530; }
+  .community { list-style: none; margin: .75rem 0 0; font-size: .875rem; }
+  .community li { display: grid; padding: .6rem 0; margin: 0; border-top: 1px solid var(--rule); }
+  .community strong { font-weight: 560; color: var(--ink); }
   article { grid-template-columns: 27% minmax(0, 1fr); border-top: 1px solid var(--rule); padding: 1.375rem 0; gap: 1.5rem; }
   article .meta { line-height: 1.8; margin-top: .25rem; }
   .employer { color: var(--violet); }

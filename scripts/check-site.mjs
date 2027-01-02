@@ -1,5 +1,6 @@
 // Run with Node after the production build. Uses only generated files.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -37,9 +38,19 @@ const cv = read('cv/index.html');
 for (const section of ['overview', 'experience', 'skills', 'education', 'projects']) {
   assert(cv.includes(`href="#${section}"`) && cv.includes(`id="${section}"`), 'Missing CV section ' + section);
 }
-assert(cv.includes('href="/assets/resume_marcus.pdf"') && existsSync(join(root, 'assets/resume_marcus.pdf')));
 const about = read('about/index.html');
-assert(about.includes('href="/cv"') && about.includes('href="/assets/resume_marcus.pdf"'));
+assert(about.includes('href="/cv"'));
+
+// Every download, including the terminal's "cv" answer, must use the built file's version.
+const resume = readFileSync(join(root, 'assets/resume_marcus.pdf'));
+assert.equal(resume.subarray(0, 5).toString(), '%PDF-');
+const version = createHash('sha256').update(resume).digest('hex').slice(0, 12);
+const resumeUrl = '/assets/resume_marcus.pdf?v=' + version;
+for (const [page, count] of [[cv, 1], [about, 2]]) {
+  const links = [...page.matchAll(/href="([^"]+)" download="resume_marcus.pdf"/g)];
+  assert.equal(links.length, count);
+  for (const [, href] of links) assert.equal(href, resumeUrl);
+}
 for (const [, section] of about.matchAll(/href="\/cv#([a-z]+)"/g)) {
   assert(cv.includes(`id="${section}"`), 'Missing About page CV target ' + section);
 }

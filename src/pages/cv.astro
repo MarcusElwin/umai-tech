@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { cvData } from '../data/cv';
 import InteractiveCV from '../components/InteractiveCV.astro';
 ---
 
-<Layout title="CV — Marcus Elwin" description="Explore Marcus Elwin’s experience in AI engineering and product management, or download his CV as a PDF.">
+<Layout title="CV — Marcus Elwin" description={`Marcus Elwin, ${cvData.overview.title}. Explore his work on agent harnesses, model evaluation and production ML, or download his CV.`}>
   <InteractiveCV />
 </Layout>
