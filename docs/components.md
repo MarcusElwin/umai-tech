@@ -325,7 +325,7 @@ The footer keeps Products, CV, Contact, social profiles and the design system ac
 
 ### `Hero.astro`
 
-The homepage introduces Marcus and Umai Tech, his AI lab and product studio. It links to Aura, HEMRA and Products. The caption explains the Japanese name. The local Noto Serif CJK JP subset contains only うまい.
+The homepage leads with UMAI TECH. The byline introduces the AI and product lab and personal blog, linking Marcus Elwin’s name to About. The hero links to Aura, HEMRA and Products. The caption explains the Japanese name. The local Noto Serif CJK JP subset contains only うまい.
 
 ### `Features.astro`
 

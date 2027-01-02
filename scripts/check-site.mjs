@@ -19,6 +19,9 @@ assert(posts.length > 0);
 assert(!archive.includes('/api/views') && !archive.includes('views-count'), 'Archive must not count article visits');
 assert(archive.includes('id="topic"') && archive.includes('id="searchInput"'));
 const home = read('index.html');
+assert.match(home, /<h1\b[^>]*>UMAI TECH\b/);
+assert.match(home, /<a\b[^>]*href="\/about"[^>]*>Marcus Elwin<\/a>/);
+assert.match(home, /<title>UMAI TECH[^<]*personal blog by Marcus Elwin<\/title>/);
 assert(home.includes('All ' + posts.length + ' articles'));
 assert(home.includes('うまい') && home.includes('href="/products"'));
 

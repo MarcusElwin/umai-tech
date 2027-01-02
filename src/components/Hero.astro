@@ -14,11 +14,14 @@ const routes = Array.from({ length: steps + 1 }, (_, index) => {
 
 <section class="intro" aria-labelledby="name">
   <div>
-    <p class="eyebrow">AI engineering &nbsp;·&nbsp; Stockholm</p>
-    <h1 id="name">Marcus Elwin<span aria-hidden="true">.</span></h1>
+    <p class="eyebrow">Stockholm, Sweden</p>
+    <h1 id="name">UMAI TECH<span aria-hidden="true">.</span></h1>
+    <p class="byline">
+      The AI and product lab <span class="divider">/</span> personal blog
+      <span class="author">by <a href="/about" rel="author">Marcus Elwin</a></span>
+    </p>
     <p class="intro-copy">
-      <strong>Umai Tech</strong> is my AI lab and product studio.
-      I write about what I learn turning experiments into tools like
+      I write about the experiments that turn into tools like
       <a href="https://aura-llm.dev/">Aura</a> and <a href="https://hemra.dev/">HEMRA</a>.
     </p>
     <div class="flex gap-x-3 sm:gap-x-5 flex-wrap mt-2 sm:mt-3">
@@ -67,18 +70,27 @@ const routes = Array.from({ length: steps + 1 }, (_, index) => {
   }
   h1 {
     font: 400 clamp(2.7rem, 7.3vw, 5.25rem)/1.12 var(--display);
-    letter-spacing: -.065em;
+    letter-spacing: -.055em;
     margin-block: .75rem;
   }
-  h1 span, .intro-copy a { color: var(--violet); }
+  h1 span, .divider, .intro-copy a { color: var(--violet); }
+  .byline {
+    font-size: clamp(1rem, 1.8vw, 1.25rem);
+    font-weight: 540;
+    letter-spacing: -.02em;
+    line-height: 1.5;
+    margin-bottom: .5rem;
+  }
+  .author { display: inline-block; font-weight: 400; }
+  .author a { font-weight: 620; text-decoration: underline 1px var(--violet); }
+  .author a:hover { color: var(--violet); }
   .intro-copy {
-    font-size: clamp(1rem, 1.81vw, 1.25rem);
+    font-size: clamp(1rem, 1.65vw, 1.125rem);
     line-height: 1.55;
     color: var(--muted);
-    text-wrap: pretty;
+    text-wrap: balance;
     max-width: 47ch;
   }
-  .intro-copy strong { color: var(--ink); font-weight: 650; }
   .intro-copy a { text-decoration: underline 1px; }
   .intro-copy a:hover { text-decoration-thickness: 2px; }
   figure { width: 100%; max-width: 24.375rem; margin-left: auto; color: var(--trace); }
