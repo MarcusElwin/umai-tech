@@ -26,7 +26,7 @@ export default {
       fontFamily: {
         'sans': ['Inter', 'system-ui', 'sans-serif'],
         'mono': ['JetBrains Mono', 'monospace'],
-        'japanese': ['Noto Sans JP', 'sans-serif'],
+        'japanese': ['Umai JP', 'serif'],
       },
     },
   },

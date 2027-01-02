@@ -2,88 +2,110 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Latin faces only. Vite fingerprints these assets and loads them as needed. */
+@font-face {
+  font-family: Inter;
+  src: url('../fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: Fraunces;
+  src: url('../fonts/fraunces-latin.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('../fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  :root {
+    color-scheme: light;
+    --paper: #fffefa;
+    --ink: #1f1a2c;
+    --muted: #595766;
+    --rule: #dcd8df;
+    --violet: #6136c3;
+    --trace: #7448d6;
+    --wash: color-mix(in srgb, var(--violet) 5%, var(--paper));
+    --display: Fraunces, Georgia, serif;
+    --metadata: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   }
-  
+  :root.dark {
+    color-scheme: dark;
+    --paper: #19171f;
+    --ink: #f6f2fd;
+    --muted: #c2b9cd;
+    --rule: #40384d;
+    --violet: #c6a9ff;
+    --trace: #be9cfe;
+  }
   body {
     @apply antialiased;
-    /* Prevent any stray full-bleed/overflowing element from causing
-       horizontal page scroll on mobile. `clip` (unlike `hidden`) does not
-       create a scroll container, so it keeps `position: sticky` working. */
+    color: var(--ink);
+    background-color: var(--paper);
+    /* Preserve sticky positioning inside articles with wide diagrams. */
     overflow-x: clip;
   }
-
-  /* Remove the 300ms tap delay and grey flash on touch devices */
   a, button, [role="button"] {
     -webkit-tap-highlight-color: transparent;
+    text-underline-offset: .2em;
+  }
+  :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
   }
 }
 
-@layer utilities {
-  .animation-delay-2000 {
-    animation-delay: 2s;
+@layer components {
+  html:not(.js) .js-only { display: none; }
+  .site-width {
+    width: min(89.6%, 64rem);
+    margin-inline: auto;
   }
-  
-  .animation-delay-4000 {
-    animation-delay: 4s;
+  .page-content { padding-block: clamp(2rem, 3.6vw, 2.5rem) 3rem; }
+  .page-title {
+    font: 400 clamp(2.375rem, 5vw, 3.5rem)/1.12 var(--display);
+    letter-spacing: -.06em;
+    margin-bottom: 1.25rem;
+    text-wrap: balance;
   }
-  
-  .animate-logo-swap {
-    animation: logoSwap 6s infinite;
+  .page-title span { color: var(--violet); }
+  .eyebrow {
+    color: var(--violet);
+    font: 600 .6875rem/1.4 var(--metadata);
+    letter-spacing: .085em;
+    text-transform: uppercase;
   }
-  
-  .animate-logo-swap-alt {
-    animation: logoSwapAlt 6s infinite;
+  .meta {
+    font: .75rem/1.45 var(--metadata);
+    color: var(--muted);
   }
-  
-  .animate-lightning {
-    animation: lightning 2s ease-in-out infinite;
+  .text-link {
+    color: var(--violet);
+    font-size: .875rem;
+    font-weight: 550;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: .35rem;
   }
-}
-
-@keyframes logoSwap {
-  0%, 40% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
+  .text-link:hover { text-decoration: underline; }
+  .page-copy {
+    max-width: 65ch;
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--muted);
+    text-wrap: pretty;
   }
-  50%, 90% {
-    opacity: 0;
-    transform: scale(0.9) rotate(5deg);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-
-@keyframes logoSwapAlt {
-  0%, 40% {
-    opacity: 0;
-    transform: scale(0.9) rotate(-5deg);
-  }
-  50%, 90% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(0.9) rotate(-5deg);
+  @media (max-width: 42rem) {
+    .text-link { font-size: .8125rem; }
   }
 }
 
-@keyframes lightning {
-  0%, 90%, 100% {
-    opacity: 1;
-    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.5));
-  }
-  5%, 10% {
-    opacity: 0.4;
-    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
-  }
-}
 /* ─────────────────────────────────────────────────────────────────────────
    Footnotes / references
 
@@ -95,13 +117,10 @@
 .blog-content .footnotes {
   margin-top: 3.5rem;
   padding-top: 2rem;
-  border-top: 1px solid rgb(229 231 235);
+  border-top: 1px solid var(--rule);
   font-size: 0.9375rem;
 }
 
-.dark .blog-content .footnotes {
-  border-top-color: rgb(55 65 81);
-}
 
 /* Promote the sr-only heading back into view for sighted readers. */
 .blog-content .footnotes > h2.sr-only {
@@ -113,17 +132,14 @@
   clip: auto;
   clip-path: none;
   white-space: normal;
-  font-size: 1.25rem;
-  font-weight: 500;
+  font: 400 1.6rem/1.3 var(--display);
   letter-spacing: -0.01em;
-  color: rgb(17 24 39);
+  color: var(--ink);
 }
 
-.dark .blog-content .footnotes > h2.sr-only {
-  color: #fff;
-}
 
 .blog-content .footnotes ol {
+  list-style: decimal;
   padding-left: 1.25rem;
 }
 
@@ -141,5 +157,5 @@
   content: ",";
   font-size: 0.75em;
   vertical-align: super;
-  color: rgb(107 114 128);
+  color: var(--muted);
 }

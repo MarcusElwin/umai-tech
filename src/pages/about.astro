@@ -1,149 +1,109 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import TeamSection from '../components/TeamSection.astro';
-import InteractiveCV from '../components/InteractiveCV.astro';
+import ProfileTerminal from '../components/ProfileTerminal.astro';
+import { cvData } from '../data/cv';
+
+const { title } = cvData.overview;
+const questions = [
+  {
+    topic: 'Commerce',
+    question: 'Can three agents sort out a missing hoodie?',
+    href: '/blog/three-agents-and-a-hoodie-a2a-across-the-purchase-lifecycle',
+  },
+  {
+    topic: 'Agents',
+    question: 'What changes when I swap out the harness?',
+    href: '/blog/i-built-a-multi-agent-harness-then-tested-iii',
+  },
+  {
+    topic: 'Engineering',
+    question: 'Why would a Python developer build a gateway in Rust?',
+    href: '/blog/building-aura-an-agentic-llm-gateway-in-rust',
+  },
+];
 ---
 
-<Layout title="About">
-  <section class="min-h-screen pt-24 px-4 sm:px-6 lg:px-8 bg-white dark:bg-umai-primary">
-    <div class="max-w-5xl mx-auto">
-      <!-- Hero Section -->
-      <div class="text-center mb-20">
-        <h1 class="text-4xl sm:text-5xl font-light text-gray-900 dark:text-white mb-4">
-          About <span class="font-normal text-umai-accent">Umai</span>Tech
-        </h1>
-        <p class="text-lg text-gray-600 dark:text-gray-400">Where Japanese craftsmanship meets AI innovation</p>
-      </div>
-      
-      <!-- Umai Meaning Section -->
-      <div class="mb-20">
-        <div class="grid md:grid-cols-2 gap-12 items-center">
-          <!-- Kanji Display -->
-          <div class="text-center md:text-right">
-            <div class="inline-block relative">
-              <div class="text-7xl sm:text-8xl lg:text-9xl font-japanese text-umai-accent mb-4 relative">
-                <span class="kanji-char" style="--delay: 0s">う</span><span class="kanji-char" style="--delay: 0.5s">ま</span><span class="kanji-char" style="--delay: 1s">い</span>
-                <div class="absolute -inset-4 bg-umai-accent/5 rounded-3xl blur-2xl -z-10"></div>
-              </div>
-              <p class="text-2xl text-gray-700 dark:text-gray-300 font-light">umai</p>
-            </div>
-          </div>
-          
-          <!-- Explanation -->
-          <div class="space-y-6">
-            <div class="relative">
-              <div class="absolute -left-4 top-0 bottom-0 w-1 bg-gradient-to-b from-umai-accent to-umai-accent-light rounded-full"></div>
-              <div class="pl-8">
-                <h2 class="text-2xl font-light mb-3 text-gray-900 dark:text-white">
-                  Delicious <span class="text-umai-accent">·</span> Skillful <span class="text-umai-accent">·</span> Excellent
-                </h2>
-                <p class="text-gray-600 dark:text-gray-400 leading-relaxed">
-                  In Japanese culture, <span class="font-japanese text-umai-accent font-semibold">うまい</span> represents 
-                  the pinnacle of quality — whether describing a masterfully prepared dish or expertly crafted work.
-                </p>
-              </div>
-            </div>
-            
-            <div class="p-6 bg-gray-50 dark:bg-umai-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
-              <p class="text-gray-700 dark:text-gray-300 italic">
-                "Just as a chef creates dishes that make diners exclaim 'Umai!', we explore AI innovations
-                that delight through their elegance and effectiveness."
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- Philosophy Section -->
-      <div class="mb-20 max-w-3xl mx-auto">
-        <h2 class="text-3xl font-light text-center mb-12 text-gray-900 dark:text-white">
-          Our <span class="font-normal text-umai-accent">Philosophy</span>
-        </h2>
-        
-        <div class="grid gap-8">
-          <div class="flex gap-4">
-            <div class="flex-shrink-0 w-12 h-12 bg-umai-accent/10 rounded-full flex items-center justify-center">
-              <span class="text-umai-accent text-xl">精</span>
-            </div>
-            <div>
-              <h3 class="font-medium text-gray-900 dark:text-white mb-2">Precision in Every Detail</h3>
-              <p class="text-gray-600 dark:text-gray-400">
-                Our approach to learning and exploring AI is guided by the meticulous attention of Japanese craftsmanship,
-                with careful consideration for every component and implementation detail.
-              </p>
-            </div>
-          </div>
-          
-          <div class="flex gap-4">
-            <div class="flex-shrink-0 w-12 h-12 bg-umai-accent/10 rounded-full flex items-center justify-center">
-              <span class="text-umai-accent text-xl">美</span>
-            </div>
-            <div>
-              <h3 class="font-medium text-gray-900 dark:text-white mb-2">Beauty in Simplicity</h3>
-              <p class="text-gray-600 dark:text-gray-400">
-                We believe in minimalism and elegance, exploring AI concepts that are
-                both powerful and delightfully simple to understand.
-              </p>
-            </div>
-          </div>
-          
-          <div class="flex gap-4">
-            <div class="flex-shrink-0 w-12 h-12 bg-umai-accent/10 rounded-full flex items-center justify-center">
-              <span class="text-umai-accent text-xl">心</span>
-            </div>
-            <div>
-              <h3 class="font-medium text-gray-900 dark:text-white mb-2">Heart in Innovation</h3>
-              <p class="text-gray-600 dark:text-gray-400">
-                We approach each learning experience with passion and purpose, exploring AI concepts that
-                have the potential to solve problems and enhance human potential.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-      
-      <!-- CTA Section -->
-      <div class="text-center pb-20">
-        <p class="text-lg text-gray-600 dark:text-gray-400 mb-8">
-          Interested in learning more about AI innovation and technology?
+<Layout title="About Marcus Elwin" description={`I’m Marcus Elwin, ${title}. Explore my CV and the experiments behind Umai Tech, my AI lab and product studio.`}>
+  <article class="site-width" id="marcus-elwin">
+    <div class="intro">
+      <header>
+        <p class="eyebrow">AI engineer &nbsp;·&nbsp; Stockholm, Sweden</p>
+        <h1 class="page-title">Hi, I’m Marcus<span aria-hidden="true">.</span></h1>
+        <p class="lead">
+          I’m a {title}.
+          I work on the core agent harness and evaluation platform.
         </p>
-        <a href="/blog" class="inline-flex items-center px-6 py-3 bg-umai-accent hover:bg-umai-accent-dark text-white text-sm font-medium rounded-full transition-all duration-200 group">
-          <span>Read Our Blog</span>
-          <svg class="ml-2 w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
-          </svg>
-        </a>
-      </div>
+        <p class="story">
+          I started at Nasdaq studying how orders move through a stock exchange.
+          Since then, I’ve moved from data science to product at Tink, built contract review tools
+          at Pocketlaw and led AI at Kustom.
+        </p>
+        <div class="links">
+          <a class="text-link" href="/cv">Read my CV →</a>
+          <a class="text-link" href="mailto:marcus@umai-tech.com">Email me →</a>
+          <a class="text-link" href="https://github.com/MarcusElwin">GitHub →</a>
+        </div>
+      </header>
+      <ProfileTerminal />
     </div>
-  </section>
 
-  <!-- Team Section -->
-  <TeamSection />
-
-  <!-- Interactive CV Section -->
-  <InteractiveCV />
+    <section class="lab" aria-labelledby="lab-heading">
+      <div>
+        <h2 id="lab-heading">Inside Umai Tech<span aria-hidden="true">.</span></h2>
+        <p class="story">
+          Umai Tech is my AI lab and product studio. I write about what I learn here,
+          from the first experiment to the decisions behind tools like HEMRA and Aura.
+        </p>
+        <div class="links">
+          <a class="text-link" href="/projects">Projects →</a>
+          <a class="text-link" href="/blog">All writing →</a>
+        </div>
+      </div>
+      <ul>
+        {questions.map(({ topic, question, href }) => (
+          <li>
+            <a href={href}>
+              <span class="meta">{topic}</span>
+              <span>{question}</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </article>
 </Layout>
 
 <style>
-  .kanji-char {
-    display: inline-block;
-    animation: glow-flow 6s ease-in-out infinite;
-    animation-delay: var(--delay);
-    transition: text-shadow 0.3s ease;
+  .intro, .lab { display: grid; grid-template-columns: minmax(0, .94fr) minmax(0, 1fr); gap: 6%; }
+  .intro { padding-block: clamp(2.4rem, 5vw, 4rem); align-items: start; }
+  header { padding-block: .6rem; }
+  .page-title { margin-block: .75rem 1rem; font-size: clamp(2.8rem, 5.4vw, 4rem); }
+  .lead, .story { text-wrap: pretty; }
+  .lead { font-size: clamp(1.125rem, 1.8vw, 1.25rem); line-height: 1.55; letter-spacing: -.015em; }
+  .story { color: var(--muted); font-size: 1rem; line-height: 1.65; margin-top: 1rem; }
+  .links { display: flex; flex-wrap: wrap; column-gap: 1.5rem; margin-top: .75rem; }
+  .lab { border-top: 1px solid var(--ink); grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); padding: 2rem 0 2.5rem; }
+  h2 { font: 400 clamp(1.875rem, 3.5vw, 2.3rem)/1.15 var(--display); letter-spacing: -.05em; }
+  h2 span, .arrow { color: var(--violet); }
+  .lab .story { font-size: .9375rem; margin-top: .75rem; }
+  li + li { border-top: 1px solid var(--rule); }
+  li a { display: grid; align-items: center; grid-template-columns: 6rem 1fr auto; gap: .75rem; padding: 1.15rem 0; font-size: 1rem; line-height: 1.4; font-weight: 560; letter-spacing: -.02em; }
+  li a:hover { color: var(--violet); }
+  .arrow { font-size: 1.2rem; }
+  @media (max-width: 59rem) {
+    .intro, .lab { column-gap: 4%; }
+    li a { grid-template-columns: 1fr auto; gap: .25rem .75rem; padding-block: .8rem; }
+    li .meta { grid-column: 1 / -1; }
   }
-  
-  @keyframes glow-flow {
-    0%, 20% {
-      text-shadow: 0 0 2px transparent;
-    }
-    30%, 70% {
-      text-shadow: 
-        0 0 8px rgba(99, 102, 241, 0.4),
-        0 0 16px rgba(99, 102, 241, 0.2),
-        0 0 24px rgba(99, 102, 241, 0.1);
-    }
-    80%, 100% {
-      text-shadow: 0 0 2px transparent;
-    }
+  @media (max-width: 49rem) {
+    .intro, .lab { grid-template-columns: 1fr; gap: 1.25rem; padding-block: 1.875rem; }
+    header { padding: 0; }
+    .page-title { font-size: clamp(2.375rem, 11vw, 3.5rem); margin-block: .55rem .85rem; }
+    .lead { font-size: 1.1rem; }
+    .links { margin-top: .5rem; column-gap: 1.05rem; }
+    .story { font-size: .95rem; margin-top: .75rem; }
+    .lab { gap: .5rem; }
+    li:first-child { border-top: 1px solid var(--rule); }
   }
 </style>

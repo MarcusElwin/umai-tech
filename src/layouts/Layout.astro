@@ -1,4 +1,6 @@
 ---
+import inter from '../fonts/inter-latin.woff2?url';
+import fraunces from '../fonts/fraunces-latin.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Analytics from '@vercel/analytics/astro';
@@ -11,7 +13,11 @@ export interface Props {
   noFooter?: boolean;
 }
 
-const { title, description = 'Umai Tech - AI, GenAI, ML Blog and Insights', noHeader = false, noFooter = false } = Astro.props;
+const { title, description = 'Writing and projects by Marcus Elwin on AI engineering, agents and evaluation.', noHeader = false, noFooter = false } = Astro.props;
+const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const pageTitle = pathname === '/' ? title : `${title} | Umai Tech`;
+const canonical = new URL(pathname, Astro.site ?? 'https://www.umai-tech.com');
+const article = pathname.startsWith('/blog/');
 ---
 
 <!doctype html>
@@ -24,93 +30,68 @@ const { title, description = 'Umai Tech - AI, GenAI, ML Blog and Insights', noHe
     <!-- Apply theme before paint to avoid a flash of the wrong color scheme -->
     <script is:inline>
       (function () {
-        try {
-          var stored = localStorage.getItem('theme');
-          var isDark = stored
-            ? stored === 'dark'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.classList.toggle('dark', isDark);
-          // Keep data-theme in sync so astro-mermaid renders diagrams in the right theme.
-          document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
-        } catch (e) {}
+        document.documentElement.classList.add('js');
+        let theme;
+        try { theme = localStorage.getItem('theme'); } catch {}
+        const dark = theme ? theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.classList.toggle('dark', dark);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       })();
     </script>
     
-    <!-- Favicon with cache busting -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2025" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2025" />
+    <link rel="preload" href={inter} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fraunces} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2027" />
     <link rel="apple-touch-icon" sizes="180x180" href="/umai-tech-logo.png" />
     <link rel="manifest" href="/site.webmanifest" />
     
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={`${title} | Umai Tech`} />
+    <link rel="canonical" href={canonical.href} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={`${Astro.site?.origin || 'https://umai-tech.com'}/umai-tech-logo.png`} />
-    <meta property="og:url" content={Astro.url} />
+    <meta property="og:image" content={`${Astro.site?.origin || 'https://www.umai-tech.com'}/umai-tech-logo.png`} />
+    <meta property="og:url" content={canonical.href} />
     <meta property="og:site_name" content="Umai Tech" />
     
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={`${title} | Umai Tech`} />
+    <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={`${Astro.site?.origin || 'https://umai-tech.com'}/umai-tech-logo.png`} />
+    <meta name="twitter:image" content={`${Astro.site?.origin || 'https://www.umai-tech.com'}/umai-tech-logo.png`} />
     
     <!-- Additional Meta -->
     <meta name="author" content="Marcus Elwin" />
-    <meta name="theme-color" content="#8B5CF6" />
+    <meta name="theme-color" content="#6136c3" />
     
-    <!-- AI/LLM Friendly Meta Tags -->
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="keywords" content="AI innovation, agentic commerce, fintech, AI strategy, Marcus Elwin, artificial intelligence, e-commerce AI, payment systems, machine learning" />
-    <meta name="subject" content="AI Innovation and Technology" />
-    <meta name="topic" content="Agentic Commerce and AI Strategy" />
-    <meta name="summary" content="Exploring AI innovation focused on agentic commerce, AI strategy, and fintech technology by Marcus Elwin" />
-    
     <meta name="generator" content={Astro.generator} />
-    <title>{title} | Umai Tech</title>
+    <title>{pageTitle}</title>
     
-    <!-- JSON-LD Structured Data for AI/LLM Readability -->
-    <script type="application/ld+json" is:inline>
-      {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Umai Tech",
-        "url": "https://umai-tech.com",
-        "logo": "https://umai-tech.com/umai-tech-logo.png",
-        "description": "AI innovation and technology insights focused on agentic commerce, AI strategy, and fintech",
-        "founder": {
-          "@type": "Person",
-          "name": "Marcus Elwin",
-          "jobTitle": "VP of Commerce",
-          "worksFor": {
-            "@type": "Organization",
-            "name": "Gumroad",
-            "jobTitle": "VP of Commerce"
-          },
-          "expertise": ["Agentic Commerce", "AI Strategy", "Fintech", "Product Strategy"],
-          "knowsAbout": ["Artificial Intelligence", "E-commerce", "Payment Systems", "Machine Learning"]
-        },
-        "sameAs": [
-          "https://umai-tech.com"
-        ],
-        "areaServed": "Global",
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "contactType": "General Inquiry",
-          "url": "https://umai-tech.com/contact"
-        }
+    <script type="application/ld+json" is:inline set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': article ? 'BlogPosting' : 'WebPage',
+      url: canonical.href,
+      name: title,
+      ...(article ? { headline: title } : {}),
+      description,
+      author: {
+        '@type': 'Person',
+        '@id': new URL('/about#marcus-elwin', canonical).href,
+        name: 'Marcus Elwin',
+        url: new URL('/cv', canonical).href,
+        sameAs: ['https://github.com/MarcusElwin']
+      },
+      isPartOf: {
+        '@type': 'WebSite',
+        name: 'Umai Tech',
+        url: new URL('/', canonical).href
       }
-    </script>
-    
-    <!-- Inter and Noto Sans JP fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    }).replace(/</g, '\\u003c')} />
   </head>
-  <body class="bg-white dark:bg-umai-primary text-gray-900 dark:text-gray-100 min-h-screen flex flex-col">
+  <body class="min-h-screen flex flex-col">
     {!noHeader && <Header />}
-    <main class="flex-grow" role="main">
+    <main id="main" class="flex-grow">
       <slot />
     </main>
     {!noFooter && <Footer />}

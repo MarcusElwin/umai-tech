@@ -11,106 +11,40 @@ const { title, headers, responsive = true, enableCopy = true } = Astro.props;
 const tableId = `pretty-table-${Math.random().toString(36).substring(2, 11)}`;
 ---
 
-<div class="pretty-table-container my-8">
-  {title && (
-    <div class="mb-4">
-      <h3 class="text-lg font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-        <div class="w-1 h-5 bg-purple-500 rounded-full"></div>
-        {title}
-      </h3>
-    </div>
-  )}
-  
-  <div class={`relative rounded-xl border border-gray-200/60 bg-gradient-to-br from-gray-50/80 to-white/90 dark:from-gray-900/50 dark:to-gray-800/30 dark:border-gray-700/40 shadow-sm backdrop-blur-sm overflow-hidden ${responsive ? 'overflow-x-auto' : ''}`}>
+<div class="pretty-table-container">
+  <div class="table-heading">
+    {title && <strong>{title}</strong>}
     {enableCopy && (
-      <button 
-        class="copy-table-btn absolute top-3 right-3 z-10 flex items-center gap-1.5 px-2.5 py-1.5 text-xs text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 transition-all border border-gray-200/60 dark:border-gray-700/40 rounded-lg hover:border-purple-300 dark:hover:border-purple-600 bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm hover:shadow-md"
-        data-table-id={tableId}
-        title="Copy table as Markdown"
-      >
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-        </svg>
-        Copy
-      </button>
+      <button type="button" class="copy-table-btn js-only" data-table-id={tableId}
+        title="Copy table as Markdown" aria-live="polite">Copy table</button>
     )}
-    <table class="w-full" id={tableId}>
-      <thead>
-        <tr class="bg-gradient-to-r from-purple-500/10 to-purple-600/10 dark:from-purple-400/10 dark:to-purple-500/10 border-b border-gray-200/60 dark:border-gray-700/40">
-          {headers.map((header: string) => (
-            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-gray-100 first:rounded-tl-xl last:rounded-tr-xl">
-              {header}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody class="divide-y divide-gray-200/40 dark:divide-gray-700/30">
-        <slot />
-      </tbody>
+  </div>
+  <div class:list={['table-scroll', { responsive }]}>
+    <table id={tableId} aria-label={title}>
+      <thead><tr>{headers.map(header => <th scope="col">{header}</th>)}</tr></thead>
+      <tbody><slot /></tbody>
     </table>
   </div>
 </div>
 
 <style>
-  /* Custom styling for table rows and cells */
-  :global(.pretty-table-row) {
-    @apply hover:bg-purple-50/50 dark:hover:bg-purple-900/20 transition-colors;
-  }
-  
-  :global(.pretty-table-cell) {
-    @apply px-6 py-4 text-sm text-gray-700 dark:text-gray-300 align-top;
-  }
-  
-  :global(.pretty-table-term) {
-    @apply font-semibold text-gray-900 dark:text-gray-100 text-base;
-  }
-  
-  :global(.pretty-table-definition) {
-    @apply leading-relaxed;
-  }
-  
-  :global(.pretty-table-sources) {
-    @apply text-xs space-y-1;
-  }
-  
-  :global(.pretty-table-sources a) {
-    @apply text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 underline transition-colors;
-  }
-
-  :global(.pretty-table-icon) {
-    @apply w-5 h-5 mr-3 text-purple-600 dark:text-purple-400 flex-shrink-0;
-  }
-  
-  :global(.pretty-table-term-with-icon) {
-    @apply flex items-center;
-  }
-
-  .copy-table-btn:hover svg {
-    transform: scale(1.1);
-  }
-
-  .copy-table-btn.copied {
-    @apply text-green-600 dark:text-green-400 border-green-300 dark:border-green-600;
-  }
-
-  /* Responsive behavior */
-  @media (max-width: 768px) {
-    :global(.pretty-table-container .overflow-x-auto) {
-      @apply -mx-4;
-    }
-    
-    :global(.pretty-table-container table) {
-      @apply min-w-full;
-    }
-    
-    :global(.pretty-table-cell) {
-      @apply px-4 py-3;
-    }
-    
-    :global(.pretty-table-term) {
-      @apply text-sm;
-    }
-  }
+  .pretty-table-container { margin: 2rem 0; }
+  .table-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+  strong { font-weight: 630; font-size: 1.05rem; }
+  button { display: inline-flex; gap: .45rem; align-items: center; color: var(--violet); font-size: .8125rem; min-height: 44px; margin-left: auto; flex-shrink: 0; }
+  button:hover { text-decoration: underline; }
+  .responsive { overflow-x: auto; }
+  table { width: 100%; font-size: .9rem; line-height: 1.55; }
+  th, tbody :global(td) { padding: .8rem .85rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--rule); }
+  th { background: var(--wash); font-size: .825rem; font-weight: 620; white-space: nowrap; border-top: 1px solid var(--rule); }
+  tbody :global(td) { color: var(--muted); }
+  tbody :global(.pretty-table-term) { color: var(--ink); font-weight: 600; }
+  tbody :global(.pretty-table-term-with-icon) { display: flex; align-items: center; gap: .5rem; }
+  tbody :global(.pretty-table-icon) { width: 1.1rem; height: 1.1rem; flex-shrink: 0; color: var(--violet); }
+  tbody :global(.pretty-table-sources) { font-size: .825rem; }
+  tbody :global(a) { text-decoration: underline; color: var(--violet); }
+  tbody :global(code) { font-size: .8rem; color: var(--ink); }
+  tbody :global(tr:hover) { background: var(--wash); }
 </style>
 
 <script>

@@ -69,7 +69,7 @@ Collapsible table of contents with reading progress indicator.
 - `title?: string` - TOC title (default: "Table of Contents")
 
 **Features:**
-- Collapsible with smooth animations
+- Native disclosure with keyboard support
 - Active section highlighting
 - Reading progress bar
 - Responsive design
@@ -317,63 +317,37 @@ Calculates and displays estimated reading time for content.
 
 ### `Header.astro`
 
-Fixed navigation header with animated logo and responsive menu.
-
-**Features:**
-- Animated logo with alternating icons
-- Responsive navigation menu
-- Mobile hamburger menu
-- Sticky positioning
-- Dark mode support
-
----
+The header links to Writing, Projects and About at every width. The monogram links home. The theme button remembers the reader’s choice in local storage and keeps Mermaid’s theme in sync.
 
 ### `Footer.astro`
 
-Site-wide footer with navigation links and brand information.
-
-**Features:**
-- Navigation links
-- Social media links
-- Brand information
-- Responsive design
-
----
+The footer keeps Products, CV, Contact, social profiles and the design system accessible across the site.
 
 ### `Hero.astro`
 
-Main landing page hero section with Japanese-inspired design.
-
-**Features:**
-- Animated background patterns
-- Call-to-action buttons
-- Responsive typography
-- Japanese aesthetic elements
-
----
+The homepage leads with UMAI TECH. The byline introduces the AI and product lab and personal blog, linking Marcus Elwin’s name to About. The hero links to Aura, HEMRA and Products. The caption explains the Japanese name. The local Noto Serif CJK JP subset contains only うまい.
 
 ### `Features.astro`
 
-Displays company expertise/services in a responsive grid layout with consistent SVG icons.
+The homepage shows up to three essays. Set `featured: true` in a post’s frontmatter to select it. Within each group, newer essays come first. The remaining places go to recent posts.
 
-**Features:**
-- Responsive grid layout
-- Consistent SVG icons
-- Hover animations
-- Service descriptions
+The adjacent project list uses entries with a `highlight` in `src/data/projects.ts`.
 
----
+### `WritingList.astro`
+
+Pass a `posts` array from the blog collection. The archive uses the default layout with searchable metadata. On the homepage, `compact` omits filter data and nests the headings under Selected writing.
 
 ### `InteractiveCV.astro`
 
-Dynamic, interactive resume component with print functionality and JSON-like display.
+Renders the profile, experience, skills, education and projects from one CV data object. Each section has a direct link such as `/cv#experience`. All five sections appear in print and when JavaScript is disabled.
 
-**Features:**
-- Interactive sections with hover effects
-- Print-optimized layout
-- JSON-style data visualization
-- Responsive typography
-- Expandable sections
+With JavaScript enabled, readers can switch sections, view the same data as JSON in Terminal mode, or expand the reader. Escape returns to the page. Replace `public/assets/resume_marcus.pdf` to update the download. The build uses a hash of the PDF in all three download links so returning readers get the latest copy. Update the date and page count beside the CV download when replacing it.
+
+### `ProfileTerminal.astro`
+
+The About page has a compact terminal. Its profile, work, skills and study sections read the same data in `src/data/cv.ts` as the full CV. Projects come from the featured entries in `src/data/projects.ts`.
+
+Visitors can tap commands or type them at the prompt. The terminal switches between pre-rendered answers locally. Without JavaScript, the links open the corresponding CV sections. The PDF is a direct download in both modes.
 
 ## Card Components
 
@@ -404,29 +378,14 @@ Displays product information with status indicators and features.
 
 ### `ProjectCard.astro`
 
-Displays project information with GitHub integration.
+Pass a project from `src/data/projects.ts`. On the Projects page, each row shows the full description and all links. The homepage uses `compact` for highlighted projects. Its summary links to the first URL in the project’s `links` array.
+
+Use `source('owner/repo', verifiedStarCount)` for a public GitHub repository. The build looks up the star count with a three-second timeout and falls back to the supplied count if GitHub is unavailable. Counts stay static until the next build. No client requests or GitHub token are needed. Omit the source link for a project without a public repository.
 
 ```astro
-<ProjectCard 
-  title="Project Name"
-  description="Project description"
-  icon="lightning"
-  tags={["Python", "AI"]}
-  githubUrl="https://github.com/user/repo"
-  status="active"
-/>
+<ProjectCard project={project} />
+<ProjectCard project={project} compact />
 ```
-
-**Props:**
-- `title: string` - Project title
-- `description: string` - Project description
-- `icon: string` - Icon identifier
-- `tags: string[]` - Technology tags
-- `githubUrl: string` - GitHub repository URL
-- `demoUrl?: string` - Demo URL
-- `status?: 'active' | 'archived' | 'wip'` - Project status
-
----
 
 ### `ServiceCard.astro`
 
@@ -491,6 +450,8 @@ All components use consistent SVG icons from a shared icon system:
 - `legal` - Legal tech projects
 
 ### Color Palette
+
+The site uses `--paper`, `--ink`, `--muted`, `--rule` and `--violet` in `src/styles/global.css`. The Tailwind colors below remain available to article components.
 
 ```css
 /* Primary Colors */

@@ -1,7 +1,7 @@
 {
   "name": "Umai Tech",
   "short_name": "Umai Tech",
-  "description": "AI, GenAI, ML Solutions and Insights",
+  "description": "Marcus Elwin’s AI lab, products and writing in Stockholm",
   "icons": [
     {
       "src": "/favicon.ico",
@@ -19,8 +19,8 @@
       "type": "image/png"
     }
   ],
-  "theme_color": "#8B5CF6",
-  "background_color": "#ffffff",
+  "theme_color": "#6136c3",
+  "background_color": "#fffefa",
   "display": "standalone",
   "start_url": "/"
 }
